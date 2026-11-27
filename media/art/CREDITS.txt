@@ -1,0 +1,7 @@
+Art credits
+- yogi.svg: adapted from "Lotus position.svg" by Bryan Helfrich / Alias52 (Wikimedia Commons), CC BY-SA 3.0. Recoloured.
+- diya.svg: "Diya lamp" from Microsoft Fluent Emoji (MIT License), via Wikimedia Commons.
+- petals/*.svg, arch, lotus, mandala, sprigs: drawn for this invitation.
+- Photos in media/*.webp: from immersive-yoga.vercel.app (the event's own site).
+- media/audio/music.m4a: "Meditation Impromptu 02" by Kevin MacLeod (incompetech.com), CC BY 3.0, via Wikimedia Commons. Re-encoded to AAC.
+- media/audio/bowl.m4a: "Sound recording of a hand-forged Nepalese Full Moon singing bowl (346.3 Hz, F4)" by JAMBATI eu, CC BY 4.0, via Wikimedia Commons. Re-encoded to AAC.
