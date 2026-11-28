@@ -316,3 +316,70 @@ html:not(.has-gsap) .hall-controls,html:not(.has-gsap) .hall-hint{display:none}
 @keyframes toolsIn{from{opacity:0;transform:translateY(-6px)}}
 /* stacked: hall on top, chips + details centred below */
 .zone-side{max-width:820px}
+
+/* countdown: seconds in gold (matches the pass) */
+.count div:last-child b{color:var(--gold)}
+
+/* ================= TYPOGRAPHY SPEC (premium audit) =================
+   Fraunces with its SOFT/WONK axes on; Inter for UI and small caps.
+   SOFT 50 rounds the terminals (warmer on dark); WONK 1 only on italic lines. */
+body{font-feature-settings:'cv11','ss03';font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:var(--display);font-optical-sizing:auto;font-variation-settings:'SOFT' 50,'WONK' 0;font-kerning:normal;text-wrap:balance;font-weight:500;letter-spacing:-.01em;line-height:1.06}
+p{text-wrap:pretty}
+.kicker{font-family:var(--body);font-weight:500;font-size:.75rem;letter-spacing:.18em;text-wrap:balance}
+.hero-title{font-weight:560;letter-spacing:-.015em;line-height:.98}
+/* italic lines: Fraunces italic with the wonky signature, never a slanted Inter */
+.hero-when,.hero-for,.hero-date,.closing-when,.when,.letter .sign{font-family:var(--display);font-style:italic;font-weight:400;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:.005em}
+/* numerals: Fraunces, even width */
+.count b,.zp-price b,.host-stats b,.host .facts b,.to-go b,.tno,.pass .when b{font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;line-height:1.1;font-variation-settings:'SOFT' 50,'WONK' 0}
+.date .day{font-weight:350;font-variation-settings:'SOFT' 50,'WONK' 0}
+/* never dim text with opacity; small print at least .75rem in --muted */
+/* buttons */
+.btn{font-weight:500;letter-spacing:.01em}
+.btn.primary{box-shadow:0 10px 30px -10px rgba(44,169,250,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+/* countdown cards */
+.count div{border-color:rgba(242,207,140,.16);background:linear-gradient(180deg,rgba(21,24,39,.7),rgba(13,14,20,.6))}
+.count span{letter-spacing:.12em;text-transform:uppercase;font-size:.68rem}
+
+/* ================= FESTIVAL DETAILS (premium audit) ================= */
+/* one CTA colour: blue for actions; gold only for price, savings, ornament */
+.zone-panel .zp-cta .btn.primary{background:linear-gradient(180deg,#5cc0ff,var(--blue));color:var(--ink);box-shadow:0 10px 30px -10px rgba(44,169,250,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.zone-panel .zp-name{font-weight:500}
+/* hall labels: full strength, Inter caps + Fraunces price, no opacity dimming */
+.labels span{font-family:var(--body);font-weight:600;font-size:.7rem;letter-spacing:.14em;background:rgba(7,7,12,.78)}
+.labels span em{font-family:var(--display);font-weight:400;font-size:1.05em;letter-spacing:0;opacity:1;color:var(--text-2);font-variant-numeric:tabular-nums}
+.labels span.dim{opacity:1;color:rgba(255,255,255,.82)}
+@media (max-width:640px){.labels span{font-size:.62rem;letter-spacing:.1em}}
+/* chips never overflow at 360px */
+@media (max-width:480px){.zone-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{padding:10px 12px;gap:8px;min-width:0}.chip small{font-size:.8rem}}
+/* desktop: hall + controls fit one screen; corners never clipped */
+@media (min-width:1024px) and (max-height:900px){.plan{--sc:.86}}
+.hall-wrap{padding-inline:24px}
+/* 44px tap targets */
+.hall-controls .seg button,.topbar .btn.small{min-height:44px}
+/* toolbar: brand-toned, finer strokes */
+.hall-controls{background:rgba(13,14,20,.55);border-color:rgba(242,207,140,.18)}
+.hall-controls [aria-pressed="true"]{background:rgba(44,169,250,.16);color:var(--ice)}
+.hall-controls svg,.tools-toggle svg{stroke-width:1.5}
+/* handoff dialog: close button, numbered gold rings instead of a default list */
+.leaving-card{position:relative}
+.leaving-x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.leaving-x:hover{background:rgba(255,255,255,.06);color:#fff}
+.leaving-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.leaving-title{font-weight:500;padding-right:40px}
+.leaving-steps{list-style:none;margin:0 0 20px;counter-reset:s;gap:12px}
+.leaving-steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;align-items:center}
+.leaving-steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:var(--display);font-size:.85rem}
+/* hero CTAs stack evenly on small phones */
+@media (max-width:380px){.hero-cta .btn{flex:1 1 100%}}
+/* one vertical rhythm */
+.date,.zones,.journey,.host,.closing{padding-block:clamp(72px,10vh,120px)}
+@media (max-width:760px){.closing{padding-bottom:calc(110px + var(--safe-b))}}
+/* host arch: gold outline + dot like the pass */
+.host-photo{position:relative;overflow:visible;border-radius:200px 200px 22px 22px}
+.host-photo img{border-radius:inherit}
+.host-photo .art-line{position:absolute;inset:-12px;border-radius:212px 212px 30px 30px;border:1px solid rgba(242,207,140,.45);pointer-events:none}
+.host-photo .art-line::after{content:"";position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.fineprint{text-align:center;max-width:760px;margin-inline:auto}
+.credits{color:var(--muted)}
+.hero-media img{filter:hue-rotate(-14deg) saturate(.8) contrast(1.05)}

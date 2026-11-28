@@ -397,6 +397,7 @@ function leave(id) {
 }
 function closeLeave() { $('#leaving').classList.remove('on'); if (lastFocus) lastFocus.focus(); }
 $('#leavingBack').addEventListener('click', closeLeave);
+$('#leavingX').addEventListener('click', closeLeave);
 $('#leaving').addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeLeave();
   if (e.key === 'Tab') { var a = $('#leavingGo'), b = $('#leavingBack'); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
@@ -412,14 +413,15 @@ function updateBar(z) {
 }
 $('#bbBtn').addEventListener('click', function (e) { if (current) { e.preventDefault(); leave(current); } });
 (function () {
-  var bar = $('#bookBar'), hero = $('.hero'), closing = $('.closing'), top = $('.topbar'), heroOut = false, closingIn = false;
+  var bar = $('#bookBar'), hero = $('.hero'), closing = $('.closing'), top = $('.topbar'), heroOut = false, closingIn = false, panelIn = false;
   function upd() {
-    bar.classList.toggle('on', heroOut && !closingIn && !!current);
+    bar.classList.toggle('on', heroOut && !closingIn && !panelIn && !!current);
     bar.setAttribute('aria-hidden', String(!bar.classList.contains('on')));
     top.classList.toggle('scrolled', heroOut);
   }
   new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; upd(); }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
   new IntersectionObserver(function (e) { closingIn = e[0].isIntersecting; upd(); }).observe(closing);
+  new IntersectionObserver(function (e) { panelIn = e[0].isIntersecting; upd(); }, { threshold: .35 }).observe(panel);
   document.addEventListener('zonepicked', upd);
 })();
 
@@ -577,6 +579,6 @@ gsap.from('.zones-head > *', { y: 24, opacity: 0, stagger: .1, duration: 1, scro
 gsap.from('.chip', { y: 16, opacity: 0, stagger: .06, duration: .6, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#zoneChips', start: 'top 92%' } });
 gsap.from('.steps li', { y: 40, opacity: 0, stagger: .12, duration: .9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
 gsap.from('.host-photo, .host-grid > div > *', { y: 30, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.host', start: 'top 78%' } });
-gsap.from('.closing h2', { opacity: 0, letterSpacing: '.2em', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
+gsap.from('.closing h2', { opacity: 0, letterSpacing: '.06em', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
 addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();

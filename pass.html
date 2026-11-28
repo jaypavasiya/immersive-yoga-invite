@@ -15,10 +15,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2307070c'/%3E%3Cpath d='M32 12c6 9 7 21 0 34-7-13-6-25 0-34z' fill='%2389c5f3'/%3E%3Cpath d='M32 46C22 46 13 40 9 30c10-1 19 5 23 16zM32 46c10 0 19-6 23-16-10-1-19 5-23 16z' fill='%232ca9fa'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <link rel="preload" as="image" href="media/immersive-hall.webp">
 <link rel="preload" as="image" href="media/ancient-modern.webp">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -142,8 +142,8 @@
         <text x="50" y="2.6" text-anchor="middle" font-size="4.6" fill="#cee9fd" font-family="Tiro Devanagari Sanskrit, serif">ॐ</text>
       </g>
     </svg>
-    <svg class="pond l" viewBox="0 0 200 150"><use href="#pond"/></svg>
-    <svg class="pond r" viewBox="0 0 200 150"><use href="#pond" transform="translate(200 0) scale(-1 1)"/></svg>
+    <svg class="pond l line" viewBox="0 0 56 38"><use href="#lotusline"/></svg>
+    <svg class="pond r line" viewBox="0 0 56 38"><use href="#lotusline"/></svg>
   </div>
   <div class="hero-copy">
     <h2 class="hero-title" id="heroTitle" tabindex="-1">Immersive Yoga Festival</h2>
@@ -195,8 +195,8 @@
       <h2>The headset is what makes it yours.</h2>
       <div class="lines" id="lines">
         <p><b>Clear guidance</b>Every word reaches you clearly, wherever you are in the room.</p>
-        <p><b>Deep focus</b>External noise fades away. It's just breath, voice and music.</p>
-        <p><b>Felt personally</b>Even in a full hall, the guidance feels like it's only for you.</p>
+        <p><b>Deep focus</b>External noise fades away. It’s just breath, voice and music.</p>
+        <p><b>Felt personally</b>Even in a full hall, the guidance feels like it’s only for you.</p>
         <p><b>Immersive sound</b>Music, voice and silence move together, with binaural beats and mantra.</p>
       </div>
       <div class="eq" id="eq" aria-hidden="true"></div>
@@ -209,7 +209,7 @@
   <div class="flow-in">
     <div class="flow-head">
       <h2>An evening, from arrival to stillness</h2>
-      <p>Here's how the evening unfolds. Nothing to prepare, just arrive and follow the voice.</p>
+      <p>Here’s how the evening unfolds. Nothing to prepare, just arrive and follow the voice.</p>
     </div>
     <div class="track-wrap" id="trackWrap" tabindex="0" aria-label="The six parts of the evening"><div class="track" id="track"></div></div>
     <div class="progress" aria-hidden="true"><span class="n" id="flowN">01</span><span class="bar"><i id="flowBar"></i></span><span class="n">06</span></div>
@@ -304,7 +304,7 @@
       <a class="btn primary" id="wa" target="_blank" rel="noopener">Invite a friend on WhatsApp</a>
       <a class="btn" id="festLink" href="/">Festival &amp; zones</a>
     </div>
-    <p class="credits">Music: “Meditation Impromptu 02” by Kevin MacLeod (CC BY 3.0) · Singing bowl by JAMBATI eu (CC BY 4.0) · Meditation figure adapted from “Lotus position” by Bryan Helfrich (CC BY-SA 3.0)</p>
+    <details class="credits"><summary>Credits</summary><p>Music: “Meditation Impromptu 02” by Kevin MacLeod (CC BY 3.0) · Singing bowl by JAMBATI eu (CC BY 4.0) · Meditation figure adapted from “Lotus position” by Bryan Helfrich (CC BY-SA 3.0)</p></details>
   </div>
 </section>
 </main>
@@ -361,6 +361,6 @@ window.EVENT = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

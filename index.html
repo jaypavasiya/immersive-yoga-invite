@@ -13,9 +13,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2307070c'/%3E%3Cpath d='M32 12c6 9 7 21 0 34-7-13-6-25 0-34z' fill='%2389c5f3'/%3E%3Cpath d='M32 46C22 46 13 40 9 30c10-1 19 5 23 16zM32 46c10 0 19-6 23-16-10-1-19 5-23 16z' fill='%232ca9fa'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <link rel="preload" as="image" href="media/crowd-community.webp">
-<link rel="stylesheet" href="festival.css?v=16">
+<link rel="stylesheet" href="festival.css?v=18">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
 <main id="top">
 <!-- ================= HERO ================= -->
 <section class="hero">
-  <div class="hero-media"><img src="media/crowd-community.webp" alt="A circle of participants in white with glowing headsets, arms linked under blue light"></div>
+  <div class="hero-media"><img src="media/crowd-community.webp" srcset="media/thumbs/crowd-community-900.jpg 900w, media/crowd-community.webp 1600w" sizes="100vw" alt="A circle of participants in white with glowing headsets, arms linked under blue light"></div>
   <div class="hero-shade" aria-hidden="true"></div>
   <canvas id="heroDust" aria-hidden="true"></canvas>
   <div class="hero-copy wrap">
@@ -69,7 +69,7 @@
 <!-- ================= 3D ZONE SELECTOR ================= -->
 <section class="zones" id="zones">
   <div class="wrap zones-head">
-    <p class="kicker">Hall 3 · four zones · one centre stage</p>
+    <p class="kicker">Hall 3 · Four zones</p>
     <h2>Choose where you’ll practise</h2>
     <p class="zones-sub">Every mat faces the centre stage. Tap a zone to see it lift out of the hall.</p>
   </div>
@@ -156,7 +156,7 @@
 <!-- ================= HOST ================= -->
 <section class="host" id="host">
   <div class="wrap host-grid">
-    <figure class="host-photo"><img src="media/founder-yash.webp" alt="Yash Moradiya leading an Immersive Yoga session, microphone in hand" loading="lazy"></figure>
+    <figure class="host-photo"><span class="art-line" aria-hidden="true"></span><img src="media/founder-yash.webp" alt="Yash Moradiya leading an Immersive Yoga session, microphone in hand" loading="lazy"></figure>
     <div>
       <p class="kicker">Guided by</p>
       <h2>Yash Moradiya</h2>
@@ -194,7 +194,7 @@
 <!-- leaving-for-checkout overlay -->
 <div class="leaving" id="leaving" role="dialog" aria-modal="true" aria-labelledby="leavingTitle">
   <div class="leaving-card">
-    <span class="leaving-dot" aria-hidden="true"></span>
+    <button class="leaving-x" id="leavingX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <p class="leaving-title" id="leavingTitle">Booking <b id="leavingZone">Shambho</b> on SortMyScene</p>
     <ol class="leaving-steps">
       <li>Find <b id="leavingTicket">“Shambho”</b> in the ticket list</li>
@@ -233,6 +233,6 @@ window.FESTIVAL = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="festival.js?v=18"></script>
+<script src="festival.js?v=19"></script>
 </body>
 </html>

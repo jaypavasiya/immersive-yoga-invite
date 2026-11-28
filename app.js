@@ -21,7 +21,7 @@ if (MOTION) root.classList.add('motion');
 var q = new URLSearchParams(location.search);
 var rawName = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim();
 var named = rawName.length > 40 ? rawName.slice(0, 39).trim() + '…' : rawName;
-$$('[data-guest-pass]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.pass; });
+$$('[data-guest-pass]').forEach(function (el) { el.textContent = named || (el.classList.contains('holder-name') ? 'our guest' : E.guestWhenNoName.pass); });
 if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) nm.textContent = 'You’re invited'; }
 $$('[data-guest-letter]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.letter; });
 if (named) document.title = named + ', you’re invited — Immersive Yoga';
@@ -46,8 +46,8 @@ $$('[data-day]').forEach(function (e) { e.textContent = dayN; });
 $$('[data-month]').forEach(function (e) { e.textContent = monthS; });
 $$('[data-year]').forEach(function (e) { e.textContent = yearN; });
 $$('[data-weekday]').forEach(function (e) { e.textContent = wd; });
-$$('[data-time]').forEach(function (e) { e.textContent = timeStr; });
-$$('[data-chip]').forEach(function (e) { e.textContent = wd + ' · ' + dayN + ' ' + monthS + ' · ' + timeStr; });
+$$('[data-time]').forEach(function (e) { e.textContent = rangeStr; });
+$$('[data-chip]').forEach(function (e) { e.textContent = wd + ' · ' + dayN + ' ' + monthS + ' · ' + rangeStr; });
 $$('[data-meta]').forEach(function (e) { e.textContent = wd + ' · ' + rangeStr + ' · Surat'; });
 $$('[data-text]').forEach(function (e) { e.textContent = E[e.dataset.text]; });
 
@@ -73,10 +73,10 @@ var ICON = {
   venue: '<path d="M12 3c5 5 5 11 0 18-5-7-5-13 0-18z"/><path d="M5 21h14"/>',
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'
 };
-var facts = [['date', 'Date', wd + ', ' + dayN + ' ' + monthS], ['time', 'Time', rangeStr], ['doors', 'Doors open', E.doors],
+var facts = [['date', 'Date', wd.slice(0, 3) + ', ' + dayN + ' ' + monthS.slice(0, 3)], ['time', 'Time', rangeStr, '', 'Doors open ' + E.doors],
   ['venue', 'Venue', E.venueName + ', ' + E.venueAddress, 'wide']];
 $('#facts').innerHTML = facts.map(function (f) {
-  return '<div class="tile' + (f[3] ? ' ' + f[3] : '') + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[f[0]] + '</svg>' + f[1] + '</dt><dd>' + esc(f[2]) + '</dd></div>';
+  return '<div class="tile' + (f[3] ? ' ' + f[3] : '') + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[f[0]] + '</svg>' + f[1] + '</dt><dd>' + esc(f[2]) + (f[4] ? '<small>' + esc(f[4]) + '</small>' : '') + '</dd></div>';
 }).join('');
 // ticket number + barcode: stable per guest name
 var seed = (function (str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; })((named || 'guest').toLowerCase());
@@ -100,7 +100,8 @@ $('#ticketNo').textContent = ticketNo;
   box.innerHTML = INT.map(function (t) { return '<button type="button" class="chip" aria-pressed="false">' + t + '</button>'; }).join('');
   function set(t, animate) {
     $$('.chip', box).forEach(function (c) { c.setAttribute('aria-pressed', String(c.textContent === t)); });
-    stamp.innerHTML = t ? '<small>Intention</small><b>' + esc(t) + '</b>' : '';
+    stamp.innerHTML = t ? '<small>Intention</small><b>' + esc(t) + '</b>' : '<small>Your intention</small><b>Tap one above</b>';
+    stamp.classList.toggle('empty', !t);
     stamp.classList.remove('on');
     if (t) { if (animate) void stamp.offsetWidth; stamp.classList.add('on'); }
   }
@@ -111,7 +112,7 @@ $('#ticketNo').textContent = ticketNo;
     try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (err) { /* storage blocked: still works for this visit */ }
   });
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (err) { /* ignore */ }
-  if (saved && INT.indexOf(saved) > -1) set(saved, false);
+  if (saved && INT.indexOf(saved) > -1) set(saved, false); else set('', false);
 })();
 $('#bring').innerHTML = E.bring.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
 $('#map').href = E.mapUrl;
@@ -226,11 +227,17 @@ drawWaves(0);
     '<rect x="325" y="4" width="55" height="157" rx="3" fill="' + fill('samba') + '" fill-opacity="' + (id === 'samba' ? .6 : .5) + '"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="73" fill="#0b1024"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + fill('shambho') + '" fill-opacity="' + (id === 'shambho' ? .65 : .5) + '"/>' +
+    Array.from({ length: 7 }, function (_, i) { return '<circle cx="' + CX + '" cy="' + CY + '" r="' + (16 + i * 7.6) + '" fill="none" stroke="#fff" stroke-opacity="' + (id === 'shambho' ? .35 : .12) + '" stroke-width="1.6" stroke-dasharray="2.4 1.8"/>'; }).join('') +
     '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff"/>' +
     '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Inter">STAGE</text>';
   $('#miniMapCap').textContent = 'Your zone: ' + z.name + '. ' + z.where + '.';
   var gz = $('#gateZone'); if (gz) { gz.hidden = false; gz.style.setProperty('--c', z.color); gz.innerHTML = '<i></i>' + esc(z.name) + ' · ' + esc(z.tier); }
   var passCard = $('.pass'); if (passCard) passCard.style.setProperty('--zc', z.color);
+})();
+
+(function () {
+  var tk = $('#ticket'), sb = $('#sound'); if (!tk || !sb || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (e) { sb.classList.toggle('tucked', e[0].isIntersecting && innerWidth <= 760); }, { threshold: .15 }).observe(tk);
 })();
 
 /* ================= COUNTDOWN (built once; digits update in place) ================= */

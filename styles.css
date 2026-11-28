@@ -50,7 +50,7 @@ section{position:relative}
 .gate > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .door{position:absolute;top:0;bottom:0;width:50.2%;overflow:hidden;
   background:radial-gradient(120% 80% at var(--cx) 50%,#141d3a 0%,#0a0d1b 55%,#05060c 100%);
-  transition:transform 2s cubic-bezier(.7,0,.2,1) .6s;backface-visibility:hidden;box-shadow:inset 0 0 140px rgba(0,0,0,.7)}
+  transition:transform 2s cubic-bezier(.7,0,.2,1) .3s;backface-visibility:hidden;box-shadow:inset 0 0 140px rgba(0,0,0,.7)}
 .door.l{left:0;--cx:100%;transform-origin:left center}
 .door.r{right:0;--cx:0%;transform-origin:right center}
 .is-opening .door.l{transform:rotateY(-108deg)}
@@ -616,3 +616,91 @@ html{font-variant-numeric:lining-nums}
 
 /* big headings a touch heavier on dark */
 .hero-title,.zones-head h2,.closing h2,.ticket h2,.outro h2{font-weight:600}
+
+/* ================= REMAINING QA + UI/UX ================= */
+/* hero corners: gold line lotus instead of clip-art ponds */
+.arch .pond.line{width:min(16vw,110px);bottom:3%;color:var(--gold);opacity:.45}
+.arch .pond.line.l{left:4%}.arch .pond.line.r{right:4%}
+.arch .pond.line path{fill:none;stroke:currentColor;stroke-width:1.2}
+/* letter + date: tighter, less empty space */
+.letter{padding-bottom:clamp(70px,10vh,120px)}
+.date{padding:clamp(60px,9vh,110px) 0}
+.date .day{font-size:clamp(6rem,24vw,12rem)}
+/* countdown: seconds in gold */
+.count div:last-child b{color:var(--gold)}
+/* headset (phones): heading first, image capped */
+@media (max-width:760px){
+  .headset .grid > div{order:-1}
+  .headset figure{height:auto;aspect-ratio:4/5;max-height:60svh}
+}
+/* flow cards: number as a small gold badge, not over the photo */
+.step figure span{left:14px;top:14px;font-size:1rem;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(7,7,12,.6);border:1px solid rgba(242,207,140,.6);color:var(--gold);text-shadow:none;backdrop-filter:blur(4px)}
+/* pass: Date / Time / Doors in one row; venue full width */
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile.wide{grid-column:1 / -1}
+@media (max-width:380px){.tile dd{font-size:.92rem}}
+/* intention stamp: dashed empty state */
+.intent-stamp.empty{opacity:.55;border-style:dashed;rotate:0deg;box-shadow:none;background:none;animation:none}
+.intent-stamp.empty b{font-size:1rem}
+/* host text a little larger on desktop */
+.host p{font-size:1.05rem;max-width:46ch}
+/* credits fold */
+.outro details.credits{margin-top:36px;font-size:.72rem;color:#8b8a96}
+.outro details.credits summary{cursor:pointer;list-style:none;display:inline-block;padding:10px 14px;min-height:44px;color:var(--muted)}
+.outro details.credits summary::-webkit-details-marker{display:none}
+.outro details.credits p{max-width:60ch;margin:0 auto}
+
+/* ================= TYPOGRAPHY SPEC (premium audit) =================
+   Fraunces with its SOFT/WONK axes on; Inter for UI and small caps.
+   SOFT 50 rounds the terminals (warmer on dark); WONK 1 only on italic lines. */
+body{font-feature-settings:'cv11','ss03';font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:var(--display);font-optical-sizing:auto;font-variation-settings:'SOFT' 50,'WONK' 0;font-kerning:normal;text-wrap:balance;font-weight:500;letter-spacing:-.01em;line-height:1.06}
+p{text-wrap:pretty}
+.kicker{font-family:var(--body);font-weight:500;font-size:.75rem;letter-spacing:.18em;text-wrap:balance}
+.hero-title{font-weight:560;letter-spacing:-.015em;line-height:.98}
+/* italic lines: Fraunces italic with the wonky signature, never a slanted Inter */
+.hero-when,.hero-for,.hero-date,.closing-when,.when,.letter .sign{font-family:var(--display);font-style:italic;font-weight:400;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:.005em}
+/* numerals: Fraunces, even width */
+.count b,.zp-price b,.host-stats b,.host .facts b,.to-go b,.tno,.pass .when b{font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;line-height:1.1;font-variation-settings:'SOFT' 50,'WONK' 0}
+.date .day{font-weight:350;font-variation-settings:'SOFT' 50,'WONK' 0}
+/* never dim text with opacity; small print at least .75rem in --muted */
+/* buttons */
+.btn{font-weight:500;letter-spacing:.01em}
+.btn.primary{box-shadow:0 10px 30px -10px rgba(44,169,250,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+/* countdown cards */
+.count div{border-color:rgba(242,207,140,.16);background:linear-gradient(180deg,rgba(21,24,39,.7),rgba(13,14,20,.6))}
+.count span{letter-spacing:.12em;text-transform:uppercase;font-size:.68rem}
+
+/* ================= PASS DETAILS (premium audit) ================= */
+.pass .ttl{font-variation-settings:'opsz' 18,'SOFT' 50,'WONK' 0;font-weight:450;letter-spacing:.22em}
+.letter .sign{color:var(--ice-lo);font-size:1.05rem}
+.letter .body,.community .big,.outro .q{font-weight:380;letter-spacing:-.005em}
+/* credits readable */
+.outro details.credits,.outro details.credits p{font-size:.75rem;color:var(--muted);opacity:1}
+/* gate: calmer garland, softer silhouettes */
+.toran{filter:sepia(.35) saturate(.6) hue-rotate(-8deg) brightness(.92)}
+.door .bot .yogi{opacity:.82}
+.door .bot{width:min(23vw,150px)}
+/* one photographic grade: cosmic blue, a little calmer */
+.step figure img,.polaroid img{filter:saturate(.78) contrast(1.05) brightness(.92)}
+.step figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,169,250,.06),rgba(7,7,12,.35));pointer-events:none}
+/* ticket details */
+.zone-tag{border-radius:16px}
+.ticket.zoned .holo,.holo{opacity:.55}
+@media (max-width:760px){.holo{height:1px!important;background:linear-gradient(90deg,transparent,var(--gold),transparent)!important;animation:none!important;top:12px}}
+.chip{min-height:44px;padding:10px 12px}
+.intent .chips{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.ticket .stub li::before{content:"";width:7px;height:7px;margin-top:9px;border:0;border-radius:1px;background:var(--gold);rotate:45deg}
+.barcode span{font-size:.72rem;color:var(--text-2)}
+.admit{font-size:max(.7rem,11px)}
+@media (max-width:420px){.admit{font-size:.7rem}}
+.eq{justify-content:flex-start}
+.arch .pond.line{bottom:calc(3% - 12px);opacity:.4}
+.outro .share .btn{min-width:min(260px,100%)}
+/* sound button tucks away while the ticket is on screen (phones) */
+.sound.tucked{opacity:0;visibility:hidden;pointer-events:none}
+
+/* pass facts: Date | Time (with doors) on one row, venue full width */
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile dd{white-space:normal}
+.tile dd small{display:block;color:var(--muted);font-size:.8rem;font-weight:400;margin-top:2px}
