@@ -1,6 +1,6 @@
 /* Immersive Yoga — ticket-holder invitation
    Palette/type follow immersive-yoga.vercel.app (cosmic blue on near-black,
-   type: Bodoni Moda + Inter). Structure follows the Balcony invitation pattern:
+   type: Fraunces + Inter). Structure follows the Balcony invitation pattern:
    gate → hero → letter → petal date reveal → story → pass → farewell.
 
    Motion contract: the base CSS is the complete, static, readable page.
@@ -13,7 +13,7 @@
   --text:#f5f4f9; --text-2:#c9c6d2; --muted:#a3a2ae;
   --blue:#2ca9fa; --blue-2:#4779fb; --ice:#cee9fd; --ice-lo:#89c5f3; --gold:#f2cf8c;
   --glow:0 0 40px rgba(44,169,250,.45);
-  --display:'Bodoni Moda',Didot,'Bodoni 72',Georgia,serif; --body:'Inter',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
+  --display:'Fraunces',Georgia,serif; --body:'Inter',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
   --gutter:clamp(16px,5vw,48px);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -570,7 +570,7 @@ section{position:relative}
 .mini-map figcaption{font-size:.85rem;color:var(--text-2);margin-top:6px}
 .motion .date-card.static{transition:none}
 
-/* type: Bodoni Moda (display) + Inter (body); lining figures for dates and prices */
+/* type: Fraunces (display) + Inter (body); lining figures for dates and prices */
 h1,h2,h3{font-weight:500}
 html{font-variant-numeric:lining-nums}
 
@@ -614,5 +614,5 @@ html{font-variant-numeric:lining-nums}
 /* closing: smaller credits */
 .outro .credits{font-size:.7rem;opacity:.6;max-width:60ch;margin-left:auto;margin-right:auto}
 
-/* Bodoni on dark: a touch more weight on big headings so hairlines hold */
+/* big headings a touch heavier on dark */
 .hero-title,.zones-head h2,.closing h2,.ticket h2,.outro h2{font-weight:600}

@@ -19,7 +19,8 @@ if (MOTION) root.classList.add('motion');
 
 /* ================= GUEST ================= */
 var q = new URLSearchParams(location.search);
-var named = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+var rawName = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim();
+var named = rawName.length > 40 ? rawName.slice(0, 39).trim() + '…' : rawName;
 $$('[data-guest-pass]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.pass; });
 if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) nm.textContent = 'You’re invited'; }
 $$('[data-guest-letter]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.letter; });
@@ -203,7 +204,7 @@ drawWaves(0);
 
 /* ================= THE GUEST'S ZONE (?zone=) ================= */
 (function () {
-  var id = (q.get('zone') || '').toLowerCase(), z = E.zones && E.zones[id];
+  var id = (q.get('zone') || '').toLowerCase(), z = E.zones && Object.prototype.hasOwnProperty.call(E.zones, id) ? E.zones[id] : null;
   if (E.festivalUrl && $('#festLink')) $('#festLink').href = E.festivalUrl;
   if (!z) return;
   var tag = $('#zoneTag');
@@ -256,8 +257,8 @@ $('#cal').addEventListener('click', function () {
   var escI = function (s) { return String(s).replace(/([,;\\])/g, '\\$1'); };
   var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Immersive Yoga//Invite//EN', 'BEGIN:VEVENT',
     'UID:immersive-yoga-' + f(start) + '@invite', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(start), 'DTEND:' + f(end),
-    'SUMMARY:Immersive Yoga Festival', 'LOCATION:' + escI(E.venueName + ', ' + E.venueAddress),
-    'DESCRIPTION:' + escI('Two hours of movement, breath and sound. Doors open ' + E.doors + '.'),
+    'SUMMARY:Immersive Yoga Festival · Surat', 'LOCATION:' + escI(E.venueName + ', ' + E.venueAddress),
+    'DESCRIPTION:' + escI('An evening of movement, breath and sound. Doors open ' + E.doors + '. Show your SortMyScene ticket at the entrance.'),
     'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:Immersive Yoga tonight', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   var url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
@@ -531,7 +532,7 @@ var petalApi = !$('#petalStage') ? { build: function () {} } : (function () {
 var app = $('#app'), gate = $('#gate'), enter = $('#enter'), lenis = null;
 // breath cue in sync with the 8 s ring around the button
 var cue = $('#breathCue'), inhale = true;
-if (!reduce) setInterval(function () { cue.style.opacity = 0; setTimeout(function () { inhale = !inhale; cue.textContent = inhale ? 'Breathe in' : 'Breathe out'; cue.style.opacity = 1; }, 500); }, 4000);
+var breathTimer = !reduce && setInterval(function () { cue.style.opacity = 0; setTimeout(function () { inhale = !inhale; cue.textContent = inhale ? 'Breathe in' : 'Breathe out'; cue.style.opacity = 1; }, 500); }, 4000);
 // keep keyboard focus on the ticket until the doors open
 gate.addEventListener('keydown', function (e) {
   if (e.key === 'Tab') { e.preventDefault(); enter.focus(); }
@@ -573,6 +574,7 @@ function burst() { // a puff of petals out of the opening seam
 }
 
 enter.addEventListener('click', function () {
+  clearInterval(breathTimer);
   soundOn(true);
   root.classList.add('is-opening');
   burst();

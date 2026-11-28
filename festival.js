@@ -15,6 +15,7 @@ var root = document.documentElement;
 var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var MOTION = !reduce && !!window.gsap && !!window.ScrollTrigger;
 if (MOTION) root.classList.add('motion');
+if (window.gsap) root.classList.add('has-gsap');
 var rupee = function (n) { return '₹' + n.toLocaleString('en-IN'); };
 
 /* ================= DATES (event's own timezone, IST) ================= */
@@ -58,15 +59,17 @@ function field(canvas, opts) {
     W = canvas.width = canvas.offsetWidth * dpr; H = canvas.height = canvas.offsetHeight * dpr;
     pts = Array.from({ length: opts.n }, function () { return { x: Math.random() * W, y: Math.random() * H, r: rand(.4, 1.6) * dpr, p: Math.random() * 6, v: rand(.05, .35) * dpr, c: pick(opts.colors) }; });
   }
-  size(); addEventListener('resize', size);
-  new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(canvas);
-  (function draw(t) {
-    requestAnimationFrame(draw); if (!vis) return;
+  var rt; size(); addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 200); });
+  var running = false;
+  new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(draw); } }).observe(canvas);
+  function draw(t) {
+    if (!vis) { running = false; return; }                 // loop stops off screen; restarts when visible
+    requestAnimationFrame(draw);
     x.clearRect(0, 0, W, H);
     pts.forEach(function (s) { s.y -= s.v; if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; }
       x.globalAlpha = .25 + .75 * Math.abs(Math.sin(t / 1600 + s.p)); x.fillStyle = s.c; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill(); });
     x.globalAlpha = 1;
-  })(0);
+  }
 }
 field($('#heroDust'), { n: 70, colors: ['#cee9fd', '#89c5f3', '#f2cf8c'] });
 field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
@@ -197,7 +200,11 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
     }
     if (moved) { kick(); if (!covTimer) covTimer = setTimeout(coverage, 120); }   // coverage at most ~8x a second
   }
-  function reveal() { card.classList.add('is-revealed'); hint.classList.add('is-hidden'); skip.classList.add('is-hidden'); skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true'); }
+  function reveal() {
+    var hadFocus = document.activeElement === skip;
+    card.classList.add('is-revealed'); hint.classList.add('is-hidden'); skip.classList.add('is-hidden'); skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true');
+    if (hadFocus) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+  }
   function ringPos(k) {
     var tb = textBox(), cx = (tb.l + tb.r) / 2, cy = (tb.t + tb.b) / 2, c = Math.cos(k.ang), s = Math.sin(k.ang), m = k.p.s / 2 + 8;
     var hits = function (x, y) { return x > tb.l - m && x < tb.r + m && y > tb.t - m && y < tb.b + m; };
@@ -246,7 +253,7 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
   stage.addEventListener('pointermove', function (e) { if (!enabled) return; if (down || e.pointerType === 'mouse') brush(e); }, { passive: true });
   addEventListener('pointerup', function () { down = false; });
   addEventListener('pointercancel', function () { down = false; });
-  new IntersectionObserver(function (en) { inView = en[0].intersectionRatio >= .8; inView ? later() : disable(); }, { threshold: [0, .5, .8, 1] }).observe(stage);
+  new IntersectionObserver(function (en) { inView = en[0].intersectionRatio >= .6; inView ? later() : disable(); }, { threshold: [0, .5, .6, .8, 1] }).observe(stage);
   addEventListener('scroll', function () { if (!enabled && !triggered && inView) later(); }, { passive: true });
   var lastW = 0, rt;
   addEventListener('resize', function () {
@@ -330,15 +337,17 @@ function placeLabels() {
 
 // chips (accessible radio group) — the 3D hall itself is decorative
 chipsBox.innerHTML = F.zones.map(function (z) {
-  return '<button type="button" class="chip" role="radio" aria-checked="false" data-zone="' + z.id + '" style="--c:' + z.color + '"><i></i>' + esc(z.name) + ' <small>' + rupee(z.price) + '</small></button>';
+  return '<button type="button" class="chip" role="radio" aria-checked="false" tabindex="' + (z.id === 'shambho' ? 0 : -1) + '" data-zone="' + z.id + '" style="--c:' + z.color + '"><i></i>' + esc(z.name) + ' <small>' + rupee(z.price) + '</small></button>';
 }).join('');
 panel.classList.add('empty');
 panel.innerHTML = '<p>Tap a zone in the hall, or pick one above, to see its place, price and seats.</p>';
 
-var current = null;
+var current = null, restored = null;
+try { restored = sessionStorage.getItem('iy-zone'); if (!ZONES[restored]) restored = null; } catch (err) { /* ignore */ }
 function select(id, fromUser) {
   var z = ZONES[id]; if (!z) return;
   current = id;
+  try { sessionStorage.setItem('iy-zone', id); } catch (err) { /* private mode: fine */ }
   plan.classList.add('has-pick');
   $$('.zone', plan).forEach(function (svg) {
     var on = svg.dataset.zone === id; svg.classList.toggle('on', on);
@@ -347,7 +356,7 @@ function select(id, fromUser) {
     svg.style.setProperty('--lift', lift); anchors[svg.dataset.zone].style.setProperty('--lift', lift);
   });
   Object.keys(labels).forEach(function (k) { labels[k].classList.toggle('on', k === id); labels[k].classList.toggle('dim', k !== id); });
-  $$('.chip', chipsBox).forEach(function (c) { c.setAttribute('aria-checked', String(c.dataset.zone === id)); });
+  $$('.chip', chipsBox).forEach(function (c) { var on = c.dataset.zone === id; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; });
   plan.style.setProperty('--zb', id === 'shambho' ? 174 : 130);
   followLabels(800);
   panel.classList.remove('empty');
@@ -427,7 +436,80 @@ function followLabels(ms) {                        // track the labels for a sho
 addEventListener('resize', function () { followLabels(300); });
 
 /* ================= WITHOUT MOTION: the exploded hall, static ================= */
-if (!MOTION) { select('shambho', false); plan.classList.add('ready'); placeLabels(); return; }
+/* ---------- view controls: rotate (azimuth + elevation), move (pan), zoom ----------
+   azimuth spins the floor on its own axis (#spin); elevation, pan and zoom act
+   on the camera wrapper (#tilt). Plain transforms, no inherited variables. */
+(function () {
+  var spin = $('#spin'), tiltEl = $('#tilt'), wrap = $('#hallWrap'), bar = $('#hallControls');
+  var V = { az: 0, el: 0, x: 0, y: 0, s: 1 }, mode = 'rotate';
+  var lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var idleT = 0;
+  function armIdle() { clearTimeout(idleT); if (mode === 'move') idleT = setTimeout(function () { setMode('rotate'); }, 5000); }
+  function apply(instant) {
+    var d = instant ? 0 : .6;
+    V.el = lim(V.el, -24, 22); V.s = lim(V.s, .7, 1.9);
+    var maxPan = wrap.clientWidth * .45 * V.s; V.x = lim(V.x, -maxPan, maxPan); V.y = lim(V.y, -wrap.clientHeight * .4, wrap.clientHeight * .4);
+    if (window.gsap) {
+      gsap.to(spin, { rotationZ: V.az, duration: d, ease: 'power3.out', overwrite: 'auto' });
+      gsap.to(tiltEl, { rotationX: V.el, x: V.x, y: V.y, scale: V.s, duration: d, ease: 'power3.out', overwrite: 'auto' });
+    } else {
+      spin.style.transform = 'rotateZ(' + V.az + 'deg)';
+      tiltEl.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) rotateX(' + V.el + 'deg) scale(' + V.s + ')';
+    }
+    followLabels(d * 1000 + 120);
+  }
+  function setMode(m) {
+    mode = m;
+    $$('[data-mode]', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+    wrap.style.touchAction = m === 'move' ? 'none' : 'pan-y';     // Move mode takes the whole gesture
+    wrap.classList.toggle('moving', m === 'move');
+    armIdle();
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { setMode(b.dataset.mode); return; }
+    var act = b.dataset.act;
+    if (act === 'left') V.az -= 30; else if (act === 'right') V.az += 30;
+    else if (act === 'up') V.el -= 8; else if (act === 'down') V.el += 8;
+    else if (act === 'in') V.s *= 1.18; else if (act === 'out') V.s /= 1.18;
+    else if (act === 'reset') V = { az: 0, el: 0, x: 0, y: 0, s: 1 };
+    apply(reduce);
+  });
+  // dragging: a press that moves more than 6px is a drag (it doesn't select a zone)
+  var drag = null, suppressClick = false;
+  wrap.style.touchAction = 'pan-y';
+  wrap.addEventListener('pointerdown', function (e) {
+    if (!plan.classList.contains('ready') || e.button > 0 && e.button !== 2) return;
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan: mode === 'move' || e.shiftKey || e.button === 2, moved: false, id: e.pointerId };
+  });
+  wrap.addEventListener('contextmenu', function (e) { if (drag) e.preventDefault(); });
+  addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!drag.moved) { drag.moved = true; wrap.classList.add('dragging'); try { wrap.setPointerCapture(e.pointerId); } catch (err) {} }
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { V.x += dx; V.y += dy; armIdle(); } else { V.az += dx * .45; V.el += dy * .25; }
+    apply(true);
+  });
+  function end() { if (drag && drag.moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); } drag = null; wrap.classList.remove('dragging'); }
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  wrap.addEventListener('click', function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // trackpad pinch / Ctrl+wheel zooms the hall (plain wheel keeps scrolling the page)
+  wrap.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault(); V.s *= Math.exp(-e.deltaY * .002); apply(true);
+  }, { passive: false });
+  addEventListener('keydown', function (e) {
+    if (!bar.contains(document.activeElement) && document.activeElement !== wrap) return;
+    var k = e.key;
+    if (k === 'ArrowLeft') V.az -= 15; else if (k === 'ArrowRight') V.az += 15; else if (k === 'ArrowUp') V.el -= 5; else if (k === 'ArrowDown') V.el += 5;
+    else if (k === '+' || k === '=') V.s *= 1.12; else if (k === '-') V.s /= 1.12; else return;
+    e.preventDefault(); apply(reduce);
+  });
+})();
+
+if (!MOTION) { select(restored || 'shambho', false); plan.classList.add('ready'); placeLabels(); return; }
 
 /* ================= SCROLL + INTRO CHOREOGRAPHY ================= */
 gsap.registerPlugin(ScrollTrigger);
@@ -457,7 +539,8 @@ gsap.set('.zone', { clipPath: 'inset(0 100% 0 0)' });
 gsap.set(labelsBox, { opacity: 0 });
 var intro = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: placeLabels, onComplete: function () {
   plan.classList.add('ready');                     // enables smooth lift transitions + the GPU float
-  if (!current) select('shambho', false);
+  plan.style.removeProperty('--sc');               // let the CSS breakpoint own the scale from here on
+  if (!current) select(restored || 'shambho', false);
   placeLabels();
 } });
 intro
@@ -469,70 +552,7 @@ intro
   .to(labelsBox, { opacity: 1, duration: .5 }, 1.9)
   .add(function () { gsap.set('.zone', { clearProps: 'clipPath' }); }, 2.4);
 ScrollTrigger.create({ trigger: '#hallWrap', start: 'top 72%', once: true, onEnter: function () { intro.play(); } });
-/* ---------- view controls: rotate (azimuth + elevation), move (pan), zoom ----------
-   azimuth spins the floor on its own axis (#spin); elevation, pan and zoom act
-   on the camera wrapper (#tilt). Plain transforms, no inherited variables. */
-(function () {
-  var spin = $('#spin'), tiltEl = $('#tilt'), wrap = $('#hallWrap'), bar = $('#hallControls');
-  var V = { az: 0, el: 0, x: 0, y: 0, s: 1 }, mode = 'rotate';
-  var lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-  function apply(instant) {
-    var d = instant ? 0 : .6;
-    V.el = lim(V.el, -24, 22); V.s = lim(V.s, .7, 1.9);
-    var maxPan = wrap.clientWidth * .45 * V.s; V.x = lim(V.x, -maxPan, maxPan); V.y = lim(V.y, -wrap.clientHeight * .4, wrap.clientHeight * .4);
-    gsap.to(spin, { rotationZ: V.az, duration: d, ease: 'power3.out', overwrite: 'auto' });
-    gsap.to(tiltEl, { rotationX: V.el, x: V.x, y: V.y, scale: V.s, duration: d, ease: 'power3.out', overwrite: 'auto' });
-    followLabels(d * 1000 + 120);
-  }
-  function setMode(m) {
-    mode = m;
-    $$('[data-mode]', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
-    wrap.style.touchAction = m === 'move' ? 'none' : 'pan-y';     // Move mode takes the whole gesture
-    wrap.classList.toggle('moving', m === 'move');
-  }
-  bar.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.mode) { setMode(b.dataset.mode); return; }
-    var act = b.dataset.act;
-    if (act === 'left') V.az -= 30; else if (act === 'right') V.az += 30;
-    else if (act === 'up') V.el -= 8; else if (act === 'down') V.el += 8;
-    else if (act === 'in') V.s *= 1.18; else if (act === 'out') V.s /= 1.18;
-    else if (act === 'reset') V = { az: 0, el: 0, x: 0, y: 0, s: 1 };
-    apply(reduce);
-  });
-  // dragging: a press that moves more than 6px is a drag (it doesn't select a zone)
-  var drag = null, suppressClick = false;
-  wrap.style.touchAction = 'pan-y';
-  wrap.addEventListener('pointerdown', function (e) {
-    if (!plan.classList.contains('ready') || e.button > 0 && e.button !== 2) return;
-    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan: mode === 'move' || e.shiftKey || e.button === 2, moved: false, id: e.pointerId };
-  });
-  wrap.addEventListener('contextmenu', function (e) { if (drag) e.preventDefault(); });
-  addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
-    if (!drag.moved) { drag.moved = true; wrap.classList.add('dragging'); try { wrap.setPointerCapture(e.pointerId); } catch (err) {} }
-    drag.x = e.clientX; drag.y = e.clientY;
-    if (drag.pan) { V.x += dx; V.y += dy; } else { V.az += dx * .45; V.el += dy * .25; }
-    apply(true);
-  });
-  function end() { if (drag && drag.moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); } drag = null; wrap.classList.remove('dragging'); }
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  wrap.addEventListener('click', function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
-  // trackpad pinch / Ctrl+wheel zooms the hall (plain wheel keeps scrolling the page)
-  wrap.addEventListener('wheel', function (e) {
-    if (!e.ctrlKey && !e.metaKey) return;
-    e.preventDefault(); V.s *= Math.exp(-e.deltaY * .002); apply(true);
-  }, { passive: false });
-  addEventListener('keydown', function (e) {
-    if (!bar.contains(document.activeElement) && document.activeElement !== wrap) return;
-    var k = e.key;
-    if (k === 'ArrowLeft') V.az -= 15; else if (k === 'ArrowRight') V.az += 15; else if (k === 'ArrowUp') V.el -= 5; else if (k === 'ArrowDown') V.el += 5;
-    else if (k === '+' || k === '=') V.s *= 1.12; else if (k === '-') V.s /= 1.12; else return;
-    e.preventDefault(); apply(reduce);
-  });
-})();
+
 // safety: if the intro never gets to run (e.g. a stalled tab), show the finished hall
 setTimeout(function () { if (intro.progress() === 0 && $('#hallWrap').getBoundingClientRect().top < innerHeight) intro.progress(1); }, 6000);
 
