@@ -2,3 +2,6 @@
 .DS_Store
 v1-sunrise-draft.html
 README.md
+.env.local
+.env*
+.vercel

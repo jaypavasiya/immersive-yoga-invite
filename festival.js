@@ -579,6 +579,8 @@ gsap.from('.zones-head > *', { y: 24, opacity: 0, stagger: .1, duration: 1, scro
 gsap.from('.chip', { y: 16, opacity: 0, stagger: .06, duration: .6, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#zoneChips', start: 'top 92%' } });
 gsap.from('.steps li', { y: 40, opacity: 0, stagger: .12, duration: .9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
 gsap.from('.host-photo, .host-grid > div > *', { y: 30, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.host', start: 'top 78%' } });
-gsap.from('.closing h2', { opacity: 0, letterSpacing: '.06em', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
+// closing: fade and rise only (animating letter-spacing re-wraps the line and makes it jump)
+gsap.from('.closing h2', { opacity: 0, y: 34, filter: 'blur(8px)', duration: 1.3, ease: 'power3.out', clearProps: 'filter,transform', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
+gsap.from('.closing-when, .closing-venue, .closing .hero-cta, .closing-pass', { opacity: 0, y: 18, duration: .9, stagger: .1, ease: 'power2.out', delay: .25, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
 addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();

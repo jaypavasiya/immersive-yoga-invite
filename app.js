@@ -752,7 +752,7 @@ btl.to(bloomPetals, { rotation: function (i, el) { return +el.dataset.a; }, scal
   stagger: function (i, el) { return (2 - +el.dataset.l) * .08; } }, 0)
   .from('.bloom-glow', { opacity: 0, scale: .4, svgOrigin: '0 -40' }, 0)
   .from('.outro .q', { opacity: 0, y: 30 }, .2)
-  .from('.outro h2', { opacity: 0, letterSpacing: '.3em' }, .35);
+  .from('.outro h2', { opacity: 0, y: 30, filter: 'blur(8px)' }, .35);   // no letter-spacing: it re-wraps the line and jumps
 gsap.to(bloom, { y: -8, duration: 4, ease: 'sine.inOut', repeat: -1, yoyo: true });
 
 // pins and image sizes settle after everything loads
