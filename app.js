@@ -205,6 +205,9 @@ drawWaves(0);
   if (!z) return;
   var tag = $('#zoneTag');
   tag.hidden = false; tag.style.setProperty('--c', z.color);
+  // the whole ticket takes on the zone's colour
+  var tk = $('#ticket'); tk.style.setProperty('--zc', z.color); tk.classList.add('zoned');
+  var admit = $('.admit'); if (admit) admit.textContent = 'Admit one · ' + z.name;
   tag.innerHTML = '<i></i><b>' + esc(z.name) + '</b><span>' + esc(z.tier) + ' · mats ' + esc(z.codes) + '</span>';
   // mini hall map with the guest's zone lit
   var CX = 202, CY = 82.5, dim = '#2a3150';
@@ -220,7 +223,7 @@ drawWaves(0);
     '<circle cx="' + CX + '" cy="' + CY + '" r="73" fill="#0b1024"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + fill('shambho') + '" fill-opacity="' + (id === 'shambho' ? .65 : .5) + '"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff"/>' +
-    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Manrope">STAGE</text>';
+    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Jost">STAGE</text>';
   $('#miniMapCap').textContent = 'Your zone: ' + z.name + '. ' + z.where + '.';
   var row = $('#facts');
   row.insertAdjacentHTML('beforeend', '<div class="tile wide zone-tile" style="--c:' + z.color + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Your zone</dt><dd>' + esc(z.name) + ' · ' + esc(z.where) + '</dd></div>');

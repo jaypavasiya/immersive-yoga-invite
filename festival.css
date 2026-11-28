@@ -6,7 +6,7 @@
   --ink:#07070c; --ink-2:#0d0e14; --ink-3:#151827;
   --text:#f5f4f9; --text-2:#c9c6d2; --muted:#a3a2ae;
   --blue:#2ca9fa; --ice:#cee9fd; --ice-lo:#89c5f3; --gold:#f2cf8c;
-  --display:'Marcellus',Georgia,serif; --body:'Manrope',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
+  --display:'Cormorant Garamond','Cormorant',Georgia,serif; --body:'Jost',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
   --gutter:clamp(16px,5vw,48px); --safe-b:env(safe-area-inset-bottom,0px);
   --zone:#ff7a7a;
 }
@@ -72,7 +72,8 @@ section{position:relative}
 .date-card.is-revealed .day{animation:dayGlow 3.5s ease-in-out 1.2s infinite alternate}
 @keyframes dayGlow{from{filter:drop-shadow(0 0 30px rgba(44,169,250,.3))}to{filter:drop-shadow(0 0 60px rgba(44,169,250,.75))}}
 .petal-layer{position:absolute;inset:0;pointer-events:none}
-.petal{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.petal-canvas{position:absolute;left:0;top:0;pointer-events:none}
+.petal{position:absolute;left:0;top:0;pointer-events:none}
 .petal-layer.petals-live .petal{will-change:transform}
 .petal.is-nudged{transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .petal.is-flying{transition:transform 1.7s cubic-bezier(.2,.75,.25,1)}
@@ -94,22 +95,29 @@ section{position:relative}
 .zones-sub{color:var(--text-2);max-width:48ch;margin:0 auto}
 .hall-wrap{position:relative;--w:min(88vw,720px);height:calc(var(--w) * .86);margin:clamp(10px,3vw,30px) auto 0;width:100%;max-width:1200px}
 .hall{position:absolute;inset:0;perspective:1600px;perspective-origin:50% 30%;display:grid;place-items:center}
+.tilt{transform-style:preserve-3d;display:grid;place-items:center}
 .plan{position:relative;width:var(--w);height:calc(var(--w) * .4297);transform-style:preserve-3d;
   --rx:56deg;--rz:-30deg;--ex:1;--sc:1;--u:calc(var(--w) / 640);
   transform:translateY(calc(var(--w) * .08)) rotateX(var(--rx)) rotateZ(var(--rz)) scale(var(--sc))}
 @media (max-width:640px){.plan{--sc:.96}.labels span{font-size:.66rem;padding:2px 8px;letter-spacing:.1em}}
 .layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-style:preserve-3d;pointer-events:none;
   --lz:0;--lift:0;--bob:0;
-  transform:translateZ(calc((var(--lz) * var(--ex) + var(--lift) + var(--bob)) * var(--u)));
-  transition:opacity .45s,filter .45s}
+  transform:translateZ(calc((var(--lz) * var(--ex) + var(--lift)) * var(--u)));
+  will-change:transform;backface-visibility:hidden;transition:opacity .45s}
+/* after the intro: lifting is a smooth transition, and each plane floats on the GPU */
+.plan.ready .layer{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.plan.ready .zone,.plan.ready .anchor{animation:float 5s ease-in-out infinite alternate}
+.plan.ready .z-sadashiv{animation-delay:-1.2s}.plan.ready .z-shankara{animation-delay:-2.4s}.plan.ready .z-shambho{animation-delay:-3.6s}
+@keyframes float{from{translate:0 0 0}to{translate:0 0 calc(7 * var(--u))}}
 .zone .hit{pointer-events:visiblePainted;cursor:pointer}
 .z-samba{--lz:28}.z-sadashiv{--lz:70}.z-shambho{--lz:115}.z-shankara{--lz:160}
 .zone .fill{transition:fill-opacity .4s}
 .zone.on .fill{fill-opacity:.28}
-.zone.on{filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 12px color-mix(in srgb,var(--c) 60%,transparent))}
+.zone .glow{opacity:0;transition:opacity .4s}
+.zone.on .glow{opacity:.9}
 .plan.has-pick .zone:not(.on){opacity:.55}
 .plan.has-pick .zone:not(.on):hover{opacity:.85}
-@media (hover:hover){.zone:hover{filter:drop-shadow(0 0 8px var(--c))}}
+@media (hover:hover){.zone:hover .glow{opacity:.45}}
 /* standing light beam on the centre stage */
 .beam{position:absolute;left:52.6%;top:50%;width:calc(26 * var(--u));height:calc(260 * var(--u));transform-style:preserve-3d;pointer-events:none;
   transform:translate(-50%,-100%) translateZ(calc(var(--zb,115) * var(--ex) * var(--u))) rotateX(-90deg);transform-origin:50% 100%;opacity:var(--ex)}
@@ -178,3 +186,12 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
 }
+
+/* glass slab sides under the floor */
+.slab-side{position:absolute;pointer-events:none;background:linear-gradient(180deg,rgba(44,169,250,.28),rgba(10,16,40,.85));border:1px solid rgba(137,197,243,.35);opacity:var(--ex)}
+.slab-side.front{left:0;bottom:0;width:100%;height:calc(18 * var(--u));transform-origin:50% 100%;transform:rotateX(-90deg) translateY(100%)}
+.slab-side.right{top:0;right:0;width:calc(18 * var(--u));height:100%;transform-origin:100% 50%;transform:rotateY(90deg) translateX(100%)}
+
+/* type: Cormorant Garamond reads best at 500 on dark; lining figures for dates and prices */
+h1,h2,h3{font-weight:500}
+html{font-variant-numeric:lining-nums}

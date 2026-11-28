@@ -1,6 +1,6 @@
 /* Immersive Yoga — ticket-holder invitation
    Palette/type follow immersive-yoga.vercel.app (cosmic blue on near-black,
-   Marcellus + Manrope). Structure follows the Balcony invitation pattern:
+   type: Cormorant Garamond + Jost). Structure follows the Balcony invitation pattern:
    gate → hero → letter → petal date reveal → story → pass → farewell.
 
    Motion contract: the base CSS is the complete, static, readable page.
@@ -13,7 +13,7 @@
   --text:#f5f4f9; --text-2:#c9c6d2; --muted:#a3a2ae;
   --blue:#2ca9fa; --blue-2:#4779fb; --ice:#cee9fd; --ice-lo:#89c5f3; --gold:#f2cf8c;
   --glow:0 0 40px rgba(44,169,250,.45);
-  --display:'Marcellus',Georgia,serif; --body:'Manrope',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
+  --display:'Cormorant Garamond','Cormorant',Georgia,serif; --body:'Jost',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
   --gutter:clamp(16px,5vw,48px);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -569,3 +569,13 @@ section{position:relative}
 .mini-map svg{width:100%;height:auto;border-radius:10px}
 .mini-map figcaption{font-size:.85rem;color:var(--text-2);margin-top:6px}
 .motion .date-card.static{transition:none}
+
+/* type: Cormorant Garamond reads best at 500 on dark; lining figures for dates and prices */
+h1,h2,h3{font-weight:500}
+html{font-variant-numeric:lining-nums}
+
+/* zone-themed ticket (pass?zone=…) */
+.ticket.zoned{box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--zc) 40%,transparent),0 0 80px color-mix(in srgb,var(--zc) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.06)}
+.ticket.zoned::before{background:conic-gradient(from var(--beam),color-mix(in srgb,var(--zc) 45%,transparent),color-mix(in srgb,var(--zc) 45%,transparent) 240deg,#fff6dc 300deg,var(--zc) 320deg,color-mix(in srgb,var(--zc) 45%,transparent) 360deg)}
+.ticket.zoned .holo{background:linear-gradient(180deg,var(--zc),#c9a7ff,#f2cf8c,var(--zc));background-size:100% 300%}
+.ticket.zoned .main{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--zc) 10%,transparent),transparent 70%)}

@@ -71,20 +71,45 @@ function field(canvas, opts) {
 field($('#heroDust'), { n: 70, colors: ['#cee9fd', '#89c5f3', '#f2cf8c'] });
 field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
 
-/* ================= PETAL STAGE (moved from the guest pass) =================
+/* ================= PETAL STAGE (canvas) =================
+   All petals live on ONE canvas: each petal variant is pre-rendered once with
+   its shadow into a sprite, then drawn with drawImage. The loop only runs
+   while something is moving and stops when everything has settled.
    Mouse: hover/drag brushes. Touch: sideways swipes brush; vertical swipes
    scroll (touch-action: pan-y). ~25% of the date uncovered → the rest blow
    away, a ring settles clear of the text, a few drift down the sides. */
 (function () {
-  var stage = $('#petalStage'), layer = $('#petalLayer'), card = $('#dateCard'), hint = $('#petalHint'), skip = $('#petalSkip');
-  var SRC = ['lotus-white', 'lotus-ice', 'lotus-blue', 'lotus-deep', 'lavender', 'marigold', 'lotus-ice', 'lotus-white'].map(function (n) { return 'media/petals/' + n + '.svg'; });
-  var W = 0, H = 0, St = {}, petals = [], cells = [], keepers = [], triggered = false, pending = false, enabled = false, down = false;
+  var stage = $('#petalStage'), card = $('#dateCard'), hint = $('#petalHint'), skip = $('#petalSkip'), layer = $('#petalLayer');
+  var cv = document.createElement('canvas'); cv.className = 'petal-canvas'; cv.setAttribute('aria-hidden', 'true');
+  stage.insertBefore(cv, layer);
+  var ctx = cv.getContext('2d');
+  var NAMES = ['lotus-white', 'lotus-ice', 'lotus-blue', 'lotus-deep', 'lavender', 'marigold'];
+  var WEIGHT = [0, 1, 0, 1, 2, 3, 4, 5, 1, 0];            // more white/ice, fewer marigold
+  var sprites = [], dpr = Math.min(2, devicePixelRatio || 1);
+  var W = 0, H = 0, petals = [], keepers = [], gridCells = [], triggered = false, enabled = false, down = false, running = false, covTimer = 0;
   var brushR = function () { return W < 500 ? 50 : 66; };
-  function place(p) { p.el.style.transform = 'translate(' + (p.x - p.w / 2) + 'px,' + (p.y - p.h / 2) + 'px) rotate(' + p.rot + 'deg)'; }
-  function add(x, y, size) {
-    var img = document.createElement('img'); img.className = 'petal'; img.src = pick(SRC); img.alt = ''; img.draggable = false;
-    var p = { el: img, x: x, y: y, w: size * .66, h: size, rot: rand(0, 360), r: size * .42 };
-    img.style.width = p.w + 'px'; img.style.height = p.h + 'px'; place(p); layer.appendChild(img); petals.push(p);
+
+  // pre-render each petal (40x60 art) with a soft shadow into a sprite canvas, once
+  function loadSprites() {
+    return Promise.all(NAMES.map(function (n) {
+      return new Promise(function (res) {
+        var img = new Image(); img.onload = function () {
+          var s = document.createElement('canvas'), sw = 40 * 2 + 16, sh = 60 * 2 + 16;
+          s.width = sw; s.height = sh;
+          var c = s.getContext('2d');
+          c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 8; c.shadowOffsetY = 4;
+          c.drawImage(img, 8, 6, 80, 120);
+          res(s);
+        };
+        img.onerror = function () { res(null); };
+        img.src = 'media/petals/' + n + '.svg';
+      });
+    })).then(function (list) { sprites = list.filter(Boolean); });
+  }
+  function size() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
   }
   function textBox() {
     var sr = stage.getBoundingClientRect(), box = null;
@@ -94,90 +119,117 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
     });
     return box || { l: W * .3, t: H * .3, r: W * .7, b: H * .7 };
   }
+  function add(x, y, sz) {
+    var p = { x: x, y: y, tx: x, ty: y, rot: rand(0, 6.283), trot: 0, s: sz, r: sz * .42, sp: sprites[WEIGHT[(Math.random() * WEIGHT.length) | 0] % sprites.length], a: 1, ta: 1, vx: 0, vy: 0, vr: 0, mode: 0 };
+    p.trot = p.rot; petals.push(p);
+  }
   function build() {
-    W = stage.clientWidth; H = stage.clientHeight;
-    var tb = textBox();
-    St.cx = (tb.l + tb.r) / 2; St.cy = (tb.t + tb.b) / 2;
-    St.a = Math.min(W * .47, (tb.r - tb.l) / 2 + 60); St.b = Math.min(H * .47, (tb.b - tb.t) / 2 + 40);
-    layer.innerHTML = ''; petals = []; keepers = [];
-    if (!MOTION) { reveal(); return; }
-    var et = function (x, y) { return Math.hypot((x - St.cx) / St.a, (y - St.cy) / St.b); };
-    var step = W < 500 ? 22 : 28, gx, gy;
-    for (gy = St.cy - St.b - step; gy <= St.cy + St.b + step; gy += step)
-      for (gx = St.cx - St.a - step; gx <= St.cx + St.a + step; gx += step) {
+    size();
+    petals = []; keepers = [];
+    if (!MOTION || !sprites.length) { reveal(); draw(); return; }
+    var tb = textBox(), cx = (tb.l + tb.r) / 2, cy = (tb.t + tb.b) / 2;
+    var a = Math.min(W * .47, (tb.r - tb.l) / 2 + 60), b = Math.min(H * .47, (tb.b - tb.t) / 2 + 40);
+    var et = function (x, y) { return Math.hypot((x - cx) / a, (y - cy) / b); };
+    var step = W < 500 ? 24 : 30, gx, gy;
+    for (gy = cy - b - step; gy <= cy + b + step; gy += step)
+      for (gx = cx - a - step; gx <= cx + a + step; gx += step) {
         var x = gx + rand(-step / 2, step / 2), y = gy + rand(-step / 2, step / 2), t = et(x, y);
         if (t > 1.18) continue; if (t > .92 && Math.random() < (t - .92) / .3) continue;
-        add(x, y, t < .72 ? rand(52, 82) : rand(34, 58));
+        add(x, y, t < .72 ? rand(54, 84) : rand(36, 60));
       }
-    var n = Math.round(St.a * St.b * 4 / 1500);
-    for (var i = 0; i < n; i++) { var fx, fy, tries = 0; do { fx = rand(St.cx - St.a, St.cx + St.a); fy = rand(St.cy - St.b, St.cy + St.b); } while (++tries < 12 && et(fx, fy) > .92); add(fx, fy, rand(26, 44)); }
-    for (i = 0; i < 16; i++) { var an = rand(0, Math.PI * 2), sp = rand(1.15, 1.6); add(St.cx + Math.cos(an) * St.a * sp, St.cy + Math.sin(an) * St.b * sp, rand(26, 46)); }
-    cells = [];
-    for (var cy = tb.t + 12; cy < tb.b; cy += 26) for (var cx = tb.l + 12; cx < tb.r; cx += 26) cells.push([cx, cy]);
+    var n = Math.round(a * b * 3 / 1500);
+    for (var i = 0; i < n; i++) { var fx, fy, tries = 0; do { fx = rand(cx - a, cx + a); fy = rand(cy - b, cy + b); } while (++tries < 12 && et(fx, fy) > .92); add(fx, fy, rand(28, 46)); }
+    for (i = 0; i < 14; i++) { var an = rand(0, 6.283), sp = rand(1.15, 1.6); add(cx + Math.cos(an) * a * sp, cy + Math.sin(an) * b * sp, rand(26, 46)); }
+    gridCells = [];
+    for (var yy = tb.t + 12; yy < tb.b; yy += 26) for (var xx = tb.l + 12; xx < tb.r; xx += 26) gridCells.push([xx, yy]);
+    draw();
   }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i]; if (p.a <= .01) continue;
+      var w = p.s * .66 * 1.2, h = p.s * 1.13;            // sprite has padding for the shadow
+      ctx.globalAlpha = p.a;
+      ctx.setTransform(dpr * Math.cos(p.rot), dpr * Math.sin(p.rot), -dpr * Math.sin(p.rot), dpr * Math.cos(p.rot), p.x * dpr, p.y * dpr);
+      ctx.drawImage(p.sp, -w / 2, -h / 2, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // one loop: eases petals toward their targets; stops by itself when settled
+  function loop() {
+    var moving = false;
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      if (p.mode === 2) {                                  // blown away: fly out and fade
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vx *= .985; p.vy *= .985; p.a -= .018;
+        if (p.a > 0) moving = true;
+        continue;
+      }
+      var k = p.mode === 1 ? .07 : .28;                    // keepers glide, brushed petals snap
+      var dx = p.tx - p.x, dy = p.ty - p.y, dr = p.trot - p.rot;
+      if (Math.abs(dx) + Math.abs(dy) + Math.abs(dr) > .3) { p.x += dx * k; p.y += dy * k; p.rot += dr * k; moving = true; }
+    }
+    draw();
+    if (moving) requestAnimationFrame(loop);
+    else { running = false; if (triggered) petals = petals.filter(function (p) { return p.mode !== 2; }); }
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(loop); } }
   function coverage() {
-    pending = false; if (triggered || !cells.length) return;
+    covTimer = 0; if (triggered || !gridCells.length) return;
     var covered = 0;
-    for (var k = 0; k < cells.length; k++) for (var i = 0; i < petals.length; i++) {
-      var dx = cells[k][0] - petals[i].x, dy = cells[k][1] - petals[i].y;
+    for (var k = 0; k < gridCells.length; k++) for (var i = 0; i < petals.length; i++) {
+      var dx = gridCells[k][0] - petals[i].tx, dy = gridCells[k][1] - petals[i].ty;
       if (dx * dx + dy * dy < petals[i].r * petals[i].r) { covered++; break; }
     }
-    if (1 - covered / cells.length >= .25) blowAway();
+    if (1 - covered / gridCells.length >= .25) blowAway();
   }
   function brush(e) {
     if (triggered) return;
-    var r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, R = brushR();
+    var r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, R = brushR(), moved = false;
     for (var i = 0; i < petals.length; i++) {
-      var p = petals[i], dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
-      if (d < R) {
-        if (d < .01) { var a = rand(0, Math.PI * 2); dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-        p.x = Math.max(-30, Math.min(W + 30, x + dx / d * (R + 12))); p.y = Math.max(-30, Math.min(H + 30, y + dy / d * (R + 12)));
-        p.rot += rand(-40, 40); p.el.classList.add('is-nudged'); place(p);
+      var p = petals[i], dx = p.tx - x, dy = p.ty - y, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) {
+        var d = Math.sqrt(d2) || 1; if (d2 < .01) { var an = rand(0, 6.283); dx = Math.cos(an); dy = Math.sin(an); d = 1; }
+        p.tx = Math.max(-30, Math.min(W + 30, x + dx / d * (R + 12))); p.ty = Math.max(-30, Math.min(H + 30, y + dy / d * (R + 12)));
+        p.trot += rand(-.7, .7); moved = true;
       }
     }
-    if (!pending) { pending = true; requestAnimationFrame(coverage); }
+    if (moved) { kick(); if (!covTimer) covTimer = setTimeout(coverage, 120); }   // coverage at most ~8x a second
   }
   function reveal() { card.classList.add('is-revealed'); hint.classList.add('is-hidden'); skip.classList.add('is-hidden'); skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true'); }
   function ringPos(k) {
-    var tb = textBox(), cx = (tb.l + tb.r) / 2, cy = (tb.t + tb.b) / 2, c = Math.cos(k.ang), s = Math.sin(k.ang), m = k.p.h / 2 + 8;
+    var tb = textBox(), cx = (tb.l + tb.r) / 2, cy = (tb.t + tb.b) / 2, c = Math.cos(k.ang), s = Math.sin(k.ang), m = k.p.s / 2 + 8;
     var hits = function (x, y) { return x > tb.l - m && x < tb.r + m && y > tb.t - m && y < tb.b + m; };
     var R = 10, x = cx, y = cy;
     while (R < 2000) { x = cx + c * R; y = cy + s * R; if (!hits(x, y)) break; R += 6; }
     R += k.gap; x = cx + c * R; y = cy + s * R;
-    var pad = k.p.h / 2; x = Math.max(pad, Math.min(W - pad, x)); y = Math.max(pad, Math.min(H - pad, y));
+    var pad = k.p.s / 2; x = Math.max(pad, Math.min(W - pad, x)); y = Math.max(pad, Math.min(H - pad, y));
     return hits(x, y) ? null : { x: x, y: y };
   }
   function blowAway() {
-    if (triggered) return; triggered = true; down = false; layer.classList.add('petals-live');
+    if (triggered) return; triggered = true; down = false; clearTimeout(covTimer);
     var cx = W / 2, cy = H / 2, order = petals.map(function (_, i) { return i; });
     for (var i = order.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, t = order[i]; order[i] = order[j]; order[j] = t; }
     var keepIdx = order.slice(0, Math.min(Math.round(rand(10, 13)), petals.length));
     petals.forEach(function (p, i) {
-      var k = keepIdx.indexOf(i), nx, ny, spin; p.el.classList.remove('is-nudged');
+      var k = keepIdx.indexOf(i);
       if (k > -1) {
-        var kp = { p: p, ang: k / keepIdx.length * Math.PI * 2 + rand(-.22, .22), gap: rand(2, 22), spin: rand(60, 240) * (Math.random() < .5 ? -1 : 1) };
-        var pos = ringPos(kp);
-        if (pos) { keepers.push(kp); nx = pos.x; ny = pos.y; spin = kp.spin; p.rot += spin; p.el.classList.add('is-flying'); } else k = -1;
+        var kp = { p: p, ang: k / keepIdx.length * 6.283 + rand(-.22, .22), gap: rand(2, 22) }, pos = ringPos(kp);
+        if (pos) { keepers.push(kp); p.mode = 1; p.tx = pos.x; p.ty = pos.y; p.trot = p.rot + rand(1, 4) * (Math.random() < .5 ? -1 : 1); return; }
       }
-      if (k === -1) {
-        var an = Math.atan2(p.y - cy, p.x - cx) + rand(-.25, .25), tx = Math.cos(an), ty = Math.sin(an);
-        var ex = tx > 0 ? (W - cx) / tx : tx < 0 ? -cx / tx : Infinity, ey = ty > 0 ? (H - cy) / ty : ty < 0 ? -cy / ty : Infinity;
-        var dist = Math.min(ex, ey) + p.h + rand(60, 220);
-        nx = cx + tx * dist; ny = cy + ty * dist; spin = rand(180, 640) * (Math.random() < .5 ? -1 : 1); p.rot += spin; p.el.classList.add('is-gone');
-      }
-      p.x = nx; p.y = ny; p.el.style.transitionDelay = rand(0, .22) + 's';
-      requestAnimationFrame(function () { place(p); });
+      var an = Math.atan2(p.y - cy, p.x - cx) + rand(-.25, .25), sp = rand(9, 17);
+      p.mode = 2; p.vx = Math.cos(an) * sp; p.vy = Math.sin(an) * sp; p.vr = rand(-.25, .25);
     });
-    reveal(); stage.classList.remove('live');
+    reveal(); stage.classList.remove('live'); kick();
     setTimeout(drift, 900);
-    setTimeout(function () { layer.classList.remove('petals-live'); petals = petals.filter(function (p) { if (p.el.classList.contains('is-gone')) { p.el.remove(); return false; } return true; }); }, 2200);
   }
-  function drift() {
+  function drift() {                                      // a few lightweight DOM petals falling down the side lanes
     for (var i = 0, n = Math.round(rand(4, 6)); i < n; i++) {
       var img = document.createElement('img'), s = rand(28, 50);
-      img.className = 'petal petal--drift'; img.src = pick(SRC); img.alt = ''; img.draggable = false;
+      img.className = 'petal petal--drift'; img.src = 'media/petals/' + pick(NAMES) + '.svg'; img.alt = ''; img.draggable = false;
       img.style.width = s * .66 + 'px'; img.style.height = s + 'px';
-      img.style.left = (i % 2 ? rand(.02, .14) : rand(.86, .97)) * W + 'px';      // side lanes, never across the date
+      img.style.left = (i % 2 ? rand(.02, .14) : rand(.86, .97)) * W + 'px';
       img.style.setProperty('--fall', (H + 160) + 'px'); img.style.setProperty('--sway', rand(-18, 18) + 'px');
       img.style.setProperty('--spin', rand(160, 520) * (Math.random() < .5 ? -1 : 1) + 'deg');
       img.style.animationDuration = rand(11, 19) + 's'; img.style.animationDelay = rand(0, 6) + 's';
@@ -187,8 +239,8 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
   skip.addEventListener('click', blowAway);
   stage.style.touchAction = 'pan-y';
   var inView = false, settle;
-  function enable() { if (enabled || triggered) return; enabled = true; stage.classList.add('live'); layer.classList.add('petals-live'); }
-  function disable() { enabled = false; down = false; stage.classList.remove('live'); if (!triggered) layer.classList.remove('petals-live'); }
+  function enable() { if (enabled || triggered) return; enabled = true; stage.classList.add('live'); }
+  function disable() { enabled = false; down = false; stage.classList.remove('live'); }
   function later() { clearTimeout(settle); settle = setTimeout(function () { if (inView) enable(); }, 400); }
   stage.addEventListener('pointerdown', function (e) { if (!enabled) return; down = true; brush(e); });
   stage.addEventListener('pointermove', function (e) { if (!enabled) return; if (down || e.pointerType === 'mouse') brush(e); }, { passive: true });
@@ -200,14 +252,15 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
   addEventListener('resize', function () {
     clearTimeout(rt);
     rt = setTimeout(function () {
-      if (stage.clientWidth === lastW && triggered) return; lastW = stage.clientWidth;
+      if (stage.clientWidth === lastW) return; lastW = stage.clientWidth;
       if (!triggered) { build(); return; }
-      W = stage.clientWidth; H = stage.clientHeight;
-      keepers.forEach(function (k) { var pos = ringPos(k); if (!pos) { k.p.el.style.opacity = 0; return; } k.p.el.style.opacity = ''; k.p.x = pos.x; k.p.y = pos.y; place(k.p); });
+      size();
+      keepers.forEach(function (k) { var pos = ringPos(k); if (!pos) { k.p.a = 0; return; } k.p.a = 1; k.p.tx = pos.x; k.p.ty = pos.y; });
+      kick();
     }, 200);
   });
-  // build once fonts have settled so the petals cover the real text size
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { lastW = stage.clientWidth; build(); });
+  // build once the petal art and fonts are ready, so petals cover the real text size
+  Promise.all([loadSprites(), document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function () { lastW = stage.clientWidth; build(); });
 })();
 
 /* ================= 3D ZONE SELECTOR =================
@@ -228,8 +281,10 @@ function arcs(rMin, rMax, step, color, dash) {
 function drawZone(svg, z) {
   var id = z.id, c = z.color, body;
   svg.style.setProperty('--c', c);
+  var glowF = '<filter id="g-' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>';
   if (id === 'shambho') {
-    body = '<circle class="fill" cx="' + CX + '" cy="' + CY + '" r="' + R_CIRCLE + '" fill="' + c + '" fill-opacity=".2" stroke="' + c + '" stroke-width="1.4"/>' +
+    body = '<defs>' + glowF + '</defs><circle class="glow" cx="' + CX + '" cy="' + CY + '" r="' + R_CIRCLE + '" fill="none" stroke="' + c + '" stroke-width="6" filter="url(#g-' + id + ')"/>' +
+      '<circle class="fill" cx="' + CX + '" cy="' + CY + '" r="' + R_CIRCLE + '" fill="' + c + '" fill-opacity=".2" stroke="' + c + '" stroke-width="1.4"/>' +
       arcs(14, 66, 7.4, c, '2.2 1.6') +
       '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff" stroke="#fff" stroke-width=".8"/>';
   } else {
@@ -237,7 +292,9 @@ function drawZone(svg, z) {
     var mask = id === 'samba' ? '' : '<mask id="m-' + id + '" maskUnits="userSpaceOnUse"><rect x="0" y="0" width="384" height="165" fill="#fff"/><circle cx="' + CX + '" cy="' + CY + '" r="' + (R_CIRCLE + 3) + '" fill="#000"/></mask>';
     var clip = '<clipPath id="c-' + id + '"><rect x="' + rect[0] + '" y="' + rect[1] + '" width="' + rect[2] + '" height="' + rect[3] + '"/></clipPath>';
     var mats = id === 'samba' ? arcs(126, 198, 6.5, c, '2.2 1.6') : arcs(78, 152, 7, c, '2.2 1.6');
-    body = '<defs>' + mask + clip + '</defs><g' + (mask ? ' mask="url(#m-' + id + ')"' : '') + ' clip-path="url(#c-' + id + ')">' +
+    body = '<defs>' + glowF + mask + clip + '</defs>' +
+      '<rect class="glow" x="' + rect[0] + '" y="' + rect[1] + '" width="' + rect[2] + '" height="' + rect[3] + '" rx="2" fill="none" stroke="' + c + '" stroke-width="5" filter="url(#g-' + id + ')"' + (mask ? ' mask="url(#m-' + id + ')"' : '') + '/>' +
+      '<g' + (mask ? ' mask="url(#m-' + id + ')"' : '') + ' clip-path="url(#c-' + id + ')">' +
       '<rect class="fill" x="' + rect[0] + '" y="' + rect[1] + '" width="' + rect[2] + '" height="' + rect[3] + '" rx="2" fill="' + c + '" fill-opacity=".18" stroke="' + c + '" stroke-width="1.4"/>' + mats + '</g>';
   }
   $('.hit', svg).innerHTML = body;
@@ -282,6 +339,7 @@ function select(id, fromUser) {
   Object.keys(labels).forEach(function (k) { labels[k].classList.toggle('on', k === id); labels[k].classList.toggle('dim', k !== id); });
   $$('.chip', chipsBox).forEach(function (c) { c.setAttribute('aria-checked', String(c.dataset.zone === id)); });
   plan.style.setProperty('--zb', id === 'shambho' ? 159 : 115);
+  followLabels(800);
   panel.classList.remove('empty');
   panel.style.setProperty('--zone', z.color);
   document.documentElement.style.setProperty('--zone', z.color);
@@ -320,13 +378,16 @@ $$('.zone .hit', plan).forEach(function (g) { g.addEventListener('click', functi
 $('#bookAny').addEventListener('click', function (e) { if (current) { e.preventDefault(); $('#zones').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); } });
 
 // keep labels on their zones (cheap: four rects per frame, only while on screen)
-var hallVisible = true;
-new IntersectionObserver(function (en) { hallVisible = en[0].isIntersecting; }).observe($('#hallWrap'));
-(function loop() { requestAnimationFrame(loop); if (hallVisible) placeLabels(); })();
-addEventListener('resize', placeLabels);
+var labelUntil = 0, labelRunning = false;
+function followLabels(ms) {                        // track the labels for a short while, then stop
+  labelUntil = Math.max(labelUntil, performance.now() + ms);
+  if (labelRunning) return; labelRunning = true;
+  (function step() { placeLabels(); if (performance.now() < labelUntil) requestAnimationFrame(step); else labelRunning = false; })();
+}
+addEventListener('resize', function () { followLabels(300); });
 
 /* ================= WITHOUT MOTION: the exploded hall, static ================= */
-if (!MOTION) { select('shambho', false); placeLabels(); return; }
+if (!MOTION) { select('shambho', false); plan.classList.add('ready'); placeLabels(); return; }
 
 /* ================= SCROLL + INTRO CHOREOGRAPHY ================= */
 gsap.registerPlugin(ScrollTrigger);
@@ -354,12 +415,10 @@ gsap.from('.count div', { y: 30, opacity: 0, stagger: .08, duration: .8, ease: '
 gsap.set(plan, { '--rx': '0deg', '--rz': '0deg', '--ex': 0, '--sc': matchMedia('(max-width:640px)').matches ? .9 : 1 });
 gsap.set('.zone', { clipPath: 'inset(0 100% 0 0)' });
 gsap.set(labelsBox, { opacity: 0 });
-var intro = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onComplete: function () {
+var intro = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: placeLabels, onComplete: function () {
+  plan.classList.add('ready');                     // enables smooth lift transitions + the GPU float
   if (!current) select('shambho', false);
-  // gentle breathing float on each plane
-  ['samba', 'sadashiv', 'shankara', 'shambho'].forEach(function (id, i) {
-    gsap.to(['.zone[data-zone="' + id + '"]', '.anchor.z-' + id], { '--bob': 5, duration: 2.4 + i * .4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .3 });
-  });
+  placeLabels();
 } });
 intro
   .fromTo('.scan', { left: '0%', opacity: 1 }, { left: '100%', duration: 1.3, ease: 'none' }, 0)
@@ -370,6 +429,15 @@ intro
   .to(labelsBox, { opacity: 1, duration: .6 }, 2.8)
   .add(function () { gsap.set('.zone', { clearProps: 'clipPath' }); }, 3.4);
 ScrollTrigger.create({ trigger: '#hallWrap', start: 'top 72%', once: true, onEnter: function () { intro.play(); } });
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  var tilt = $('#tilt'), tz = gsap.quickTo(tilt, 'rotationZ', { duration: .8, ease: 'power3' }), tx = gsap.quickTo(tilt, 'rotationX', { duration: .8, ease: 'power3' });
+  $('#hallWrap').addEventListener('pointermove', function (e) {
+    if (!plan.classList.contains('ready')) return;
+    var b = this.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
+    tz(px * 10); tx(-py * 6); followLabels(900);
+  });
+  $('#hallWrap').addEventListener('pointerleave', function () { tz(0); tx(0); followLabels(900); });
+}
 // safety: if the intro never gets to run (e.g. a stalled tab), show the finished hall
 setTimeout(function () { if (intro.progress() === 0 && $('#hallWrap').getBoundingClientRect().top < innerHeight) intro.progress(1); }, 6000);
 
