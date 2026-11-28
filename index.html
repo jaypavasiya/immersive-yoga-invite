@@ -8,14 +8,14 @@
 <meta name="description" content="Immersive Yoga Festival at YPD World Convention Centre, Surat. Saturday 19 December, 6–9:30 PM. Choose your zone and book.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Immersive Yoga Festival · Surat · 19 December">
-<meta property="og:description" content="Two hours of movement, breath and sound through your own headset. Choose your zone: Shambho, Shankara, Sadashiv or Samba.">
+<meta property="og:description" content="An evening of movement, breath and sound through your own headset. Zones from ₹1,500: Shambho, Shankara, Sadashiv, Samba.">
 <meta property="og:image" content="media/crowd-community.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2307070c'/%3E%3Cpath d='M32 12c6 9 7 21 0 34-7-13-6-25 0-34z' fill='%2389c5f3'/%3E%3Cpath d='M32 46C22 46 13 40 9 30c10-1 19 5 23 16zM32 46c10 0 19-6 23-16-10-1-19 5-23 16z' fill='%232ca9fa'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Tiro+Devanagari+Sanskrit&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Inter:wght@300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <link rel="preload" as="image" href="media/crowd-community.webp">
-<link rel="stylesheet" href="festival.css?v=7">
+<link rel="stylesheet" href="festival.css?v=13">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
 
 <header class="topbar">
   <a class="brand" href="#top" aria-label="Immersive Yoga Festival, back to top"><span lang="sa">ॐ</span> Immersive Yoga</a>
-  <a class="btn small" href="#zones">Book a zone</a>
+  <a class="btn small" id="topCta" href="#zones">Book · from ₹1,500</a>
 </header>
 
 <main id="top">
@@ -36,11 +36,12 @@
     <p class="hero-place">YPD World Convention Centre · Surat</p>
     <h1 class="hero-title" id="heroTitle">Immersive Yoga Festival</h1>
     <p class="hero-when" data-when></p>
-    <p class="hero-line">Two hours of movement, breath and sound, guided through your own headset, in a hall of 1,591 mats around one centre stage.</p>
+    <p class="hero-line">Movement, breath and sound through your own headset. 1,591 mats around one centre stage.</p>
     <div class="hero-cta">
       <a class="btn primary" href="#zones">Choose your zone</a>
-      <a class="btn" href="#date">See the date</a>
+      <a class="btn" href="#journey">How it works</a>
     </div>
+    <p class="hero-price">From ₹1,500 · 4 zones · 1,591 mats</p>
   </div>
   <span class="scroll-cue" aria-hidden="true"></span>
 </section>
@@ -59,8 +60,9 @@
       </div>
       <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
     </div>
-    <button class="petal-skip" id="petalSkip" type="button">Reveal the date</button>
+    <button class="petal-skip btn small" id="petalSkip" type="button">Reveal the date</button>
     <div class="count" id="count" role="timer" aria-label="Time until the festival"></div>
+    <a class="btn primary date-cta" href="#zones">Reserve your mat →</a>
   </div>
 </section>
 
@@ -76,16 +78,18 @@
     <div class="hall" id="hall" aria-hidden="true">
      <div class="tilt" id="tilt">
       <div class="plan" id="plan">
+       <div class="spin" id="spin">
         <!-- glass slab: the hall floor has thickness, like the layout video -->
         <div class="slab-side front"></div><div class="slab-side right"></div>
         <!-- floor -->
         <svg class="layer floor" viewBox="0 0 384 165" preserveAspectRatio="none">
           <rect x="1" y="1" width="382" height="163" rx="3" fill="#0b1024" stroke="#2c3a66" stroke-width="1.2"/>
           <rect x="6" y="28" width="46" height="109" rx="2" fill="#1a1f3a" stroke="#3b4a80" stroke-width=".8"/>
-          <text x="29" y="86" fill="#7f8bb8" font-size="7" font-family="Jost" text-anchor="middle" transform="rotate(-90 29 84)">FIXED STAGE</text>
+          <text x="29" y="84" fill="#9aa5cf" font-size="8" font-family="Inter" letter-spacing="1" text-anchor="middle" transform="rotate(90 29 84)">STAGE</text>
+          <g fill="none" stroke="#cee9fd" stroke-opacity=".16" stroke-width="1" stroke-dasharray="3 3"><rect x="60" y="3" width="262" height="159" rx="2"/><rect x="325" y="3" width="56" height="159" rx="2"/><circle cx="202" cy="82.5" r="70"/></g>
           <rect x="70" y="2" width="20" height="16" rx="1.5" fill="#20263f"/><rect x="70" y="147" width="20" height="16" rx="1.5" fill="#20263f"/>
           <line x1="202" y1="164" x2="202" y2="84" stroke="#cee9fd" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 3"/>
-          <text x="214" y="160" fill="#7f8bb8" font-size="5.5" font-family="Jost">MAIN ENTRY</text>
+          <text x="208" y="158" fill="#9aa5cf" font-size="8" font-family="Inter">ENTRY</text>
         </svg>
         <!-- zones (each lifts on its own plane) -->
         <svg class="layer zone z-samba" data-zone="samba" viewBox="0 0 384 165" preserveAspectRatio="none"><g class="hit"></g></svg>
@@ -96,22 +100,38 @@
         <div class="beam"><i></i><i></i></div>
         <!-- scanning line for the intro -->
         <div class="scan"></div>
+       </div>
       </div>
      </div>
     </div>
     <!-- labels float above the 3D hall in screen space -->
     <div class="labels" id="labels" aria-hidden="true"></div>
   </div>
+  <div class="hall-controls" role="toolbar" aria-label="3D view of the hall" id="hallControls">
+    <div class="seg" role="group" aria-label="Drag mode">
+      <button type="button" data-mode="rotate" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Rotate</button>
+      <button type="button" data-mode="move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Move</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="ic" data-act="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/></svg></button>
+    <button type="button" class="ic" data-act="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+    <button type="button" class="ic" data-act="up" aria-label="Tilt up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button type="button" class="ic" data-act="down" aria-label="Tilt down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="ic" data-act="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="ic" data-act="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="reset" data-act="reset" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Reset</span></button>
+  </div>
+  <p class="hall-hint" id="hallHint"><span class="mouse">Drag to rotate · Shift-drag to move · Ctrl/⌘ + scroll to zoom</span><span class="touch">Swipe sideways to rotate · switch to Move to pan</span></p>
 
-  <div class="wrap">
+  <div class="wrap zone-side">
     <div class="zone-chips" role="radiogroup" aria-label="Zones" id="zoneChips"></div>
     <article class="zone-panel" id="zonePanel" aria-live="polite"></article>
-    <p class="fineprint">Mat counts are approximate from the final hall layout. On SortMyScene, Shankara and Sadashiv are booked as one ticket: “Sadashiv / Shankar”.</p>
+    <p class="fineprint">Mat counts are approximate, from the final hall layout.</p>
   </div>
 </section>
 
 <!-- ================= ARRIVAL JOURNEY ================= -->
-<section class="journey">
+<section class="journey" id="journey">
   <div class="wrap">
     <p class="kicker">Your arrival</p>
     <h2>From the door to your mat</h2>
@@ -124,22 +144,58 @@
   </div>
 </section>
 
+<!-- ================= HOST ================= -->
+<section class="host" id="host">
+  <div class="wrap host-grid">
+    <figure class="host-photo"><img src="media/founder-yash.webp" alt="Yash Moradiya leading an Immersive Yoga session, microphone in hand" loading="lazy"></figure>
+    <div>
+      <p class="kicker">Guided by</p>
+      <h2>Yash Moradiya</h2>
+      <p class="host-bio">Founder and lead facilitator of Immersive Yoga, and founder of Glory Yoga, Dubai. Bridging ancient yogic wisdom with modern experience design.</p>
+      <div class="host-stats">
+        <div><b>10,000+</b><span>participants</span></div>
+        <div><b>130+</b><span>experiences</span></div>
+        <div><b>20+</b><span>cities</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= CLOSING CTA ================= -->
 <section class="closing">
   <div class="wrap">
     <h2>Your mat is waiting</h2>
     <p class="closing-when" data-when></p>
+    <p class="closing-venue">Hall 3 · YPD World Convention Centre, Surat · <a href="https://www.google.com/maps/search/?api=1&amp;query=YPD+World+Convention+Centre+Surat" target="_blank" rel="noopener">Open in Maps</a></p>
     <div class="hero-cta">
-      <a class="btn primary" id="bookAny" href="#zones">Choose your zone</a>
-      <a class="btn" href="pass">Already booked? Open your pass</a>
+      <a class="btn primary" id="bookAny" href="#zones">Choose your zone · from ₹1,500</a>
     </div>
+    <p class="closing-pass">Already booked? <a href="pass">Open your pass</a></p>
     <p class="credits">An experience by Yash Moradiya and Glory Yoga. Photos from the Immersive Yoga experience. Tickets are sold on SortMyScene.</p>
   </div>
 </section>
 </main>
 
+<!-- sticky booking bar (phones) -->
+<div class="book-bar" id="bookBar" aria-hidden="true">
+  <span class="bb-dot"></span><span class="bb-txt"><b id="bbName">Shambho</b><small id="bbPrice">₹3,000 per person</small></span>
+  <a class="btn primary" id="bbBtn" href="#zones">Book →</a>
+</div>
+
 <!-- leaving-for-checkout overlay -->
-<div class="leaving" id="leaving" aria-live="assertive"><div><span class="spinner" aria-hidden="true"></span><p id="leavingText">Taking you to SortMyScene…</p></div></div>
+<div class="leaving" id="leaving" role="dialog" aria-modal="true" aria-labelledby="leavingTitle">
+  <div class="leaving-card">
+    <span class="leaving-dot" aria-hidden="true"></span>
+    <p class="leaving-title" id="leavingTitle">Booking <b id="leavingZone">Shambho</b> on SortMyScene</p>
+    <ol class="leaving-steps">
+      <li>Find <b id="leavingTicket">“Shambho”</b> in the ticket list</li>
+      <li>Set how many mats you need</li>
+      <li>Tap <b>Proceed</b> to pay</li>
+    </ol>
+    <a class="btn primary" id="leavingGo" href="#">Continue to SortMyScene →</a>
+    <button class="leaving-back" id="leavingBack" type="button">Stay here</button>
+  </div>
+</div>
 
 <!-- =================================================================
      FESTIVAL DETAILS — edit here.
@@ -150,11 +206,11 @@ window.FESTIVAL = {
   endISO:   "2026-12-19T21:30:00+05:30",     // 9:30 PM
   ticketsUrl: "https://sortmyscene.com/event/immersive-yoga-festival-dec-19-2026/tickets",
   zones: [
-    { id: "shambho",  name: "Shambho",  tier: "Tier 1 · Premium",   color: "#ff7a7a", price: 3000, group: 12500, mats: "~600", ticket: "Shambho",
+    { id: "shambho",  name: "Shambho",  tier: "Tier 1 · Premium",   color: "#f2cf8c", price: 3000, group: 12500, mats: "~600", ticket: "Shambho",
       where: "The central circle: eight full rings around the centre stage. Closest to the facilitator, the light and the sound." },
-    { id: "shankara", name: "Shankara", tier: "Tier 2",             color: "#9be3a8", price: 2000, group: 8000,  mats: "~304", ticket: "Sadashiv / Shankar",
+    { id: "shankara", name: "Shankara", tier: "Tier 2",             color: "#cee9fd", price: 2000, group: 8000,  mats: "~304", ticket: "Sadashiv / Shankar",
       where: "Arched rows between the circle and the fixed stage, every mat turned toward the centre." },
-    { id: "sadashiv", name: "Sadashiv", tier: "Tier 2",             color: "#3fbf7f", price: 2000, group: 8000,  mats: "~376", ticket: "Sadashiv / Shankar",
+    { id: "sadashiv", name: "Sadashiv", tier: "Tier 2",             color: "#3fd0c9", price: 2000, group: 8000,  mats: "~376", ticket: "Sadashiv / Shankar",
       where: "Arched rows just behind the circle, wrapping round toward the centre stage." },
     { id: "samba",    name: "Samba",    tier: "Tier 3 · Entry",     color: "#6ea8ff", price: 1500, group: 6000,  mats: "~311", ticket: "Samba",
       where: "The rear band by the back wall, with the whole hall and the circle in view." }
@@ -166,6 +222,6 @@ window.FESTIVAL = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="festival.js?v=6"></script>
+<script src="festival.js?v=11"></script>
 </body>
 </html>

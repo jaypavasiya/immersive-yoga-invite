@@ -1,6 +1,6 @@
 /* Immersive Yoga — ticket-holder invitation
    Palette/type follow immersive-yoga.vercel.app (cosmic blue on near-black,
-   type: Cormorant Garamond + Jost). Structure follows the Balcony invitation pattern:
+   type: Bodoni Moda + Inter). Structure follows the Balcony invitation pattern:
    gate → hero → letter → petal date reveal → story → pass → farewell.
 
    Motion contract: the base CSS is the complete, static, readable page.
@@ -13,7 +13,7 @@
   --text:#f5f4f9; --text-2:#c9c6d2; --muted:#a3a2ae;
   --blue:#2ca9fa; --blue-2:#4779fb; --ice:#cee9fd; --ice-lo:#89c5f3; --gold:#f2cf8c;
   --glow:0 0 40px rgba(44,169,250,.45);
-  --display:'Cormorant Garamond','Cormorant',Georgia,serif; --body:'Jost',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
+  --display:'Bodoni Moda',Didot,'Bodoni 72',Georgia,serif; --body:'Inter',system-ui,sans-serif; --deva:'Tiro Devanagari Sanskrit',serif;
   --gutter:clamp(16px,5vw,48px);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -570,7 +570,7 @@ section{position:relative}
 .mini-map figcaption{font-size:.85rem;color:var(--text-2);margin-top:6px}
 .motion .date-card.static{transition:none}
 
-/* type: Cormorant Garamond reads best at 500 on dark; lining figures for dates and prices */
+/* type: Bodoni Moda (display) + Inter (body); lining figures for dates and prices */
 h1,h2,h3{font-weight:500}
 html{font-variant-numeric:lining-nums}
 
@@ -579,3 +579,40 @@ html{font-variant-numeric:lining-nums}
 .ticket.zoned::before{background:conic-gradient(from var(--beam),color-mix(in srgb,var(--zc) 45%,transparent),color-mix(in srgb,var(--zc) 45%,transparent) 240deg,#fff6dc 300deg,var(--zc) 320deg,color-mix(in srgb,var(--zc) 45%,transparent) 360deg)}
 .ticket.zoned .holo{background:linear-gradient(180deg,var(--zc),#c9a7ff,#f2cf8c,var(--zc));background-size:100% 300%}
 .ticket.zoned .main{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--zc) 10%,transparent),transparent 70%)}
+
+/* ================= UX ROUND (expert review) ================= */
+.count b,.host .facts b,.progress .n,.to-go b,.pass .when b{font-variant-numeric:lining-nums tabular-nums}
+/* progress hairline at the top (matches the festival page) */
+.thread{left:0;right:0;top:0;bottom:auto;width:auto;height:2px;border-radius:0}
+.thread i{transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--blue))}
+.thread b{display:none}
+@media (max-width:760px){.thread{display:block}}
+/* buttons: shine on hover only */
+.btn.primary::after,.enter .shine::after{animation:none}
+.btn.primary:hover::after{animation:sweep 1s ease-out 1}
+/* flat gold diya with a CSS flame */
+.diya{display:inline-block;position:relative;aspect-ratio:60/56}
+.diya svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}
+.diya .flame{position:absolute;left:50%;bottom:52%;width:22%;height:42%;margin-left:-11%;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:radial-gradient(circle at 50% 75%,#fff7df 0 18%,#ffd27a 38%,#ff9a3c 70%,rgba(255,120,40,0) 100%);transform-origin:50% 100%;animation:flicker 1.6s ease-in-out infinite alternate}
+.diya .flame-glow{position:absolute;left:50%;bottom:40%;width:90%;aspect-ratio:1;transform:translate(-50%,0);border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.45),rgba(255,150,60,0) 65%);animation:halo 2.4s ease-in-out infinite alternate;pointer-events:none}
+.diya i:not(.flame-glow){display:none}
+/* gate: zone pill, muted breath cue */
+.gate-zone{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 12px;border-radius:999px;font-size:.78rem;color:#fff;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.gate-zone[hidden]{display:none}
+.gate-zone i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pass[style*="--zc"]{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 0 1px color-mix(in srgb,var(--zc) 45%,transparent),0 0 60px color-mix(in srgb,var(--zc) 18%,transparent)}
+.breath-cue{font-size:.7rem;opacity:.7;letter-spacing:.3em}
+/* hero: personal line, calmer image grade on the headset photo */
+.hero-for{font-family:var(--display);font-style:italic;color:var(--gold);font-size:clamp(1.1rem,2.4vw,1.4rem)}
+.hero-date{font-style:italic}
+.headset figure img{filter:hue-rotate(185deg) saturate(.55) brightness(.9)}
+/* pass: keepsake note, no-wrap admit pill, 3+3 intention chips */
+.keepsake{font-size:.75rem;color:var(--muted);text-align:center;margin-top:6px}
+@media (max-width:420px){.admit{white-space:nowrap;letter-spacing:.18em;font-size:.66rem}}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{justify-content:center;text-align:center}
+/* closing: smaller credits */
+.outro .credits{font-size:.7rem;opacity:.6;max-width:60ch;margin-left:auto;margin-right:auto}
+
+/* Bodoni on dark: a touch more weight on big headings so hairlines hold */
+.hero-title,.zones-head h2,.closing h2,.ticket h2,.outro h2{font-weight:600}

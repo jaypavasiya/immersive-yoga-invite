@@ -48,7 +48,6 @@ Guests who prefer reduced motion get the complete page without animation.
 
 - **Photos** in `media/*.webp` and `media/thumbs/` are from the event's own site (immersive-yoga.vercel.app).
 - **Meditation figure** (`media/art/yogi.svg`): adapted from "Lotus position" by Bryan Helfrich / Alias52, Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Recoloured.
-- **Diya lamp** (`media/art/diya.svg`): Microsoft Fluent Emoji, MIT License, via Wikimedia Commons.
 - **Music** (`media/audio/music.m4a`): "Meditation Impromptu 02" by Kevin MacLeod (incompetech.com), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Re-encoded.
 - **Singing bowl** (`media/audio/bowl.m4a`): hand-forged Nepalese Full Moon singing bowl recording by JAMBATI eu, Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Re-encoded.
 - **Petals, mandalas, arch, garland and dividers** were drawn for this invitation.

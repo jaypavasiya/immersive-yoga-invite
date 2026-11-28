@@ -84,7 +84,7 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
   stage.insertBefore(cv, layer);
   var ctx = cv.getContext('2d');
   var NAMES = ['lotus-white', 'lotus-ice', 'lotus-blue', 'lotus-deep', 'lavender', 'marigold'];
-  var WEIGHT = [0, 1, 0, 1, 2, 3, 4, 5, 1, 0];            // more white/ice, fewer marigold
+  var WEIGHT = [0, 1, 0, 1, 2, 3, 0, 1, 2, 0, 1, 5];      // white / ice / blue, ~1 in 12 gold, no lilac
   var sprites = [], dpr = Math.min(2, devicePixelRatio || 1);
   var W = 0, H = 0, petals = [], keepers = [], gridCells = [], triggered = false, enabled = false, down = false, running = false, covTimer = 0;
   var brushR = function () { return W < 500 ? 50 : 66; };
@@ -308,15 +308,23 @@ var anchors = {}, labels = {};
 Object.keys(ANCHOR).forEach(function (id) {
   var a = document.createElement('div'); a.className = 'layer anchor z-' + id;
   a.style.cssText = 'inset:auto;left:' + ANCHOR[id][0] + '%;top:' + ANCHOR[id][1] + '%;width:1px;height:1px';   // inset first, or it resets left/top
-  plan.appendChild(a); anchors[id] = a;
-  var l = document.createElement('span'); l.textContent = ZONES[id].name; l.style.setProperty('--c', ZONES[id].color);
+  $('#spin').appendChild(a); anchors[id] = a;
+  var l = document.createElement('span'); l.innerHTML = esc(ZONES[id].name) + '<em>' + rupee(ZONES[id].price) + '</em>'; l.style.setProperty('--c', ZONES[id].color);
   labelsBox.appendChild(l); labels[id] = l;
 });
 function placeLabels() {
-  var box = labelsBox.getBoundingClientRect();
-  Object.keys(anchors).forEach(function (id) {
-    var r = anchors[id].getBoundingClientRect();
-    labels[id].style.left = (r.left - box.left) + 'px'; labels[id].style.top = (r.top - box.top - 8) + 'px';
+  var box = labelsBox.getBoundingClientRect(), placed = [];
+  // highest planes first, so lower labels move out of their way
+  ['shambho', 'shankara', 'sadashiv', 'samba'].forEach(function (id) {
+    var r = anchors[id].getBoundingClientRect(), el = labels[id], w = el.offsetWidth, hgt = el.offsetHeight;
+    var x = r.left - box.left, y = r.top - box.top - 8;
+    x = Math.max(w / 2 + 6, Math.min(box.width - w / 2 - 6, x));      // keep inside the hall
+    for (var k = 0; k < 6; k++) {                                        // nudge down until clear of earlier labels
+      var hit = placed.some(function (p) { return Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < hgt + 4; });
+      if (!hit) break; y += hgt + 6;
+    }
+    placed.push({ x: x, y: y, w: w });
+    el.style.left = x + 'px'; el.style.top = y + 'px';
   });
 }
 
@@ -334,11 +342,13 @@ function select(id, fromUser) {
   plan.classList.add('has-pick');
   $$('.zone', plan).forEach(function (svg) {
     var on = svg.dataset.zone === id; svg.classList.toggle('on', on);
-    svg.style.setProperty('--lift', on ? 44 : 0); anchors[svg.dataset.zone].style.setProperty('--lift', on ? 44 : 0);
+    // only the picked zone lifts (Shankara and Sadashiv share a base level, but lift on their own)
+    var lift = on ? 44 : 0;
+    svg.style.setProperty('--lift', lift); anchors[svg.dataset.zone].style.setProperty('--lift', lift);
   });
   Object.keys(labels).forEach(function (k) { labels[k].classList.toggle('on', k === id); labels[k].classList.toggle('dim', k !== id); });
   $$('.chip', chipsBox).forEach(function (c) { c.setAttribute('aria-checked', String(c.dataset.zone === id)); });
-  plan.style.setProperty('--zb', id === 'shambho' ? 159 : 115);
+  plan.style.setProperty('--zb', id === 'shambho' ? 174 : 130);
   followLabels(800);
   panel.classList.remove('empty');
   panel.style.setProperty('--zone', z.color);
@@ -347,24 +357,54 @@ function select(id, fromUser) {
     '<div><div class="zp-name">' + esc(z.name) + '</div><div class="zp-tier">' + esc(z.tier) + '</div></div>' +
     '<div class="zp-price"><b>' + rupee(z.price) + '</b><small>per person</small></div>' +
     '<p class="zp-where">' + esc(z.where) + '</p>' +
-    '<div class="zp-facts"><span>' + esc(z.mats) + ' mats</span><span>Mat codes ' + CODES[id] + '</span><span>Group of 5 · ' + rupee(z.group) + '</span></div>' +
+    '<div class="zp-facts"><span>' + esc(z.mats) + ' mats</span><span>Group of 5 · ' + rupee(z.group) + ' <em>save ' + rupee(z.price * 5 - z.group) + '</em></span></div>' +
     '<div class="zp-cta"><a class="btn primary" id="bookBtn" href="' + bookUrl(id) + '">Book ' + esc(z.name) + ' · ' + rupee(z.price) + ' →</a></div>' +
     '<p class="zp-note">You’ll finish on SortMyScene. Choose “' + esc(z.ticket) + '” there' + (z.ticket !== z.name ? ' (one ticket covers Shankara and Sadashiv)' : '') + '.</p>';
   $('#bookBtn').addEventListener('click', function (e) { e.preventDefault(); leave(id); });
+  updateBar(z); document.dispatchEvent(new Event('zonepicked'));
   if (fromUser && MOTION) gsap.fromTo(panel, { y: 12, opacity: .4 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', clearProps: 'transform,opacity' });
 }
 function bookUrl(id) {
   return F.ticketsUrl + '?utm_source=festival-page&utm_medium=zone-selector&utm_campaign=immersive-yoga-surat&zone=' + encodeURIComponent(id);
 }
+var lastFocus = null;
 function leave(id) {
   var z = ZONES[id], ov = $('#leaving');
-  $('#leavingText').textContent = 'Taking you to SortMyScene. Choose “' + z.ticket + '” there.';
+  ov.style.setProperty('--zone', z.color);
+  $('#leavingZone').textContent = z.name;
+  $('#leavingTicket').textContent = '“' + z.ticket + '” · ' + rupee(z.price);
+  $('#leavingGo').href = bookUrl(id);
+  lastFocus = document.activeElement;
   ov.classList.add('on');
-  if (MOTION) gsap.to('.zone[data-zone="' + id + '"], .anchor.z-' + id, { '--lift': 120, duration: .7, ease: 'power2.in' });
-  setTimeout(function () { location.href = bookUrl(id); }, MOTION ? 900 : 200);
+  setTimeout(function () { $('#leavingGo').focus(); }, 60);
 }
+function closeLeave() { $('#leaving').classList.remove('on'); if (lastFocus) lastFocus.focus(); }
+$('#leavingBack').addEventListener('click', closeLeave);
+$('#leaving').addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeLeave();
+  if (e.key === 'Tab') { var a = $('#leavingGo'), b = $('#leavingBack'); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
+});
+$('#leaving').addEventListener('click', function (e) { if (e.target === this) closeLeave(); });
 // coming back with the browser's back button: hide the overlay again
 addEventListener('pageshow', function () { $('#leaving').classList.remove('on'); });
+
+// sticky booking bar (phones): mirrors the selected zone
+function updateBar(z) {
+  $('#bookBar').style.setProperty('--zone', z.color);
+  $('#bbName').textContent = z.name; $('#bbPrice').textContent = rupee(z.price) + ' per person';
+}
+$('#bbBtn').addEventListener('click', function (e) { if (current) { e.preventDefault(); leave(current); } });
+(function () {
+  var bar = $('#bookBar'), hero = $('.hero'), closing = $('.closing'), top = $('.topbar'), heroOut = false, closingIn = false;
+  function upd() {
+    bar.classList.toggle('on', heroOut && !closingIn && !!current);
+    bar.setAttribute('aria-hidden', String(!bar.classList.contains('on')));
+    top.classList.toggle('scrolled', heroOut);
+  }
+  new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; upd(); }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
+  new IntersectionObserver(function (e) { closingIn = e[0].isIntersecting; upd(); }).observe(closing);
+  document.addEventListener('zonepicked', upd);
+})();
 
 chipsBox.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) select(c.dataset.zone, true); });
 chipsBox.addEventListener('keydown', function (e) {
@@ -408,7 +448,7 @@ gsap.to('.hero-media img', { yPercent: 12, ease: 'none', scrollTrigger: { trigge
 gsap.to('.hero-copy', { yPercent: -20, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
 
 // date + countdown
-gsap.from('.date .kicker, .petal-hint', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
+gsap.from('.date .kicker', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
 gsap.from('.count div', { y: 30, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.count', start: 'top 92%' } });
 
 // the hall: flat plan → scan line → tilt into 3D → zones lift apart → beam
@@ -421,29 +461,85 @@ var intro = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, on
   placeLabels();
 } });
 intro
-  .fromTo('.scan', { left: '0%', opacity: 1 }, { left: '100%', duration: 1.3, ease: 'none' }, 0)
-  .to('.zone', { clipPath: 'inset(0 0% 0 0)', duration: 1.3, ease: 'none' }, 0)
-  .to('.scan', { opacity: 0, duration: .25 }, 1.25)
-  .to(plan, { '--rx': '56deg', '--rz': '-30deg', '--sc': matchMedia('(max-width:640px)').matches ? .96 : 1, duration: 1.3 }, 1.2)
-  .to(plan, { '--ex': 1, duration: 1.2, ease: 'power3.out' }, 2.2)
-  .to(labelsBox, { opacity: 1, duration: .6 }, 2.8)
-  .add(function () { gsap.set('.zone', { clearProps: 'clipPath' }); }, 3.4);
+  .fromTo('.scan', { left: '0%', opacity: 1 }, { left: '100%', duration: .9, ease: 'none' }, 0)
+  .to('.zone', { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'none' }, 0)
+  .to('.scan', { opacity: 0, duration: .2 }, .85)
+  .to(plan, { '--rx': '56deg', '--rz': '-30deg', '--sc': matchMedia('(max-width:640px)').matches ? .96 : 1, duration: .9 }, .75)
+  .to(plan, { '--ex': 1, duration: .9, ease: 'power3.out' }, 1.45)
+  .to(labelsBox, { opacity: 1, duration: .5 }, 1.9)
+  .add(function () { gsap.set('.zone', { clearProps: 'clipPath' }); }, 2.4);
 ScrollTrigger.create({ trigger: '#hallWrap', start: 'top 72%', once: true, onEnter: function () { intro.play(); } });
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  var tilt = $('#tilt'), tz = gsap.quickTo(tilt, 'rotationZ', { duration: .8, ease: 'power3' }), tx = gsap.quickTo(tilt, 'rotationX', { duration: .8, ease: 'power3' });
-  $('#hallWrap').addEventListener('pointermove', function (e) {
-    if (!plan.classList.contains('ready')) return;
-    var b = this.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
-    tz(px * 10); tx(-py * 6); followLabels(900);
+/* ---------- view controls: rotate (azimuth + elevation), move (pan), zoom ----------
+   azimuth spins the floor on its own axis (#spin); elevation, pan and zoom act
+   on the camera wrapper (#tilt). Plain transforms, no inherited variables. */
+(function () {
+  var spin = $('#spin'), tiltEl = $('#tilt'), wrap = $('#hallWrap'), bar = $('#hallControls');
+  var V = { az: 0, el: 0, x: 0, y: 0, s: 1 }, mode = 'rotate';
+  var lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  function apply(instant) {
+    var d = instant ? 0 : .6;
+    V.el = lim(V.el, -24, 22); V.s = lim(V.s, .7, 1.9);
+    var maxPan = wrap.clientWidth * .45 * V.s; V.x = lim(V.x, -maxPan, maxPan); V.y = lim(V.y, -wrap.clientHeight * .4, wrap.clientHeight * .4);
+    gsap.to(spin, { rotationZ: V.az, duration: d, ease: 'power3.out', overwrite: 'auto' });
+    gsap.to(tiltEl, { rotationX: V.el, x: V.x, y: V.y, scale: V.s, duration: d, ease: 'power3.out', overwrite: 'auto' });
+    followLabels(d * 1000 + 120);
+  }
+  function setMode(m) {
+    mode = m;
+    $$('[data-mode]', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+    wrap.style.touchAction = m === 'move' ? 'none' : 'pan-y';     // Move mode takes the whole gesture
+    wrap.classList.toggle('moving', m === 'move');
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { setMode(b.dataset.mode); return; }
+    var act = b.dataset.act;
+    if (act === 'left') V.az -= 30; else if (act === 'right') V.az += 30;
+    else if (act === 'up') V.el -= 8; else if (act === 'down') V.el += 8;
+    else if (act === 'in') V.s *= 1.18; else if (act === 'out') V.s /= 1.18;
+    else if (act === 'reset') V = { az: 0, el: 0, x: 0, y: 0, s: 1 };
+    apply(reduce);
   });
-  $('#hallWrap').addEventListener('pointerleave', function () { tz(0); tx(0); followLabels(900); });
-}
+  // dragging: a press that moves more than 6px is a drag (it doesn't select a zone)
+  var drag = null, suppressClick = false;
+  wrap.style.touchAction = 'pan-y';
+  wrap.addEventListener('pointerdown', function (e) {
+    if (!plan.classList.contains('ready') || e.button > 0 && e.button !== 2) return;
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan: mode === 'move' || e.shiftKey || e.button === 2, moved: false, id: e.pointerId };
+  });
+  wrap.addEventListener('contextmenu', function (e) { if (drag) e.preventDefault(); });
+  addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!drag.moved) { drag.moved = true; wrap.classList.add('dragging'); try { wrap.setPointerCapture(e.pointerId); } catch (err) {} }
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { V.x += dx; V.y += dy; } else { V.az += dx * .45; V.el += dy * .25; }
+    apply(true);
+  });
+  function end() { if (drag && drag.moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); } drag = null; wrap.classList.remove('dragging'); }
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  wrap.addEventListener('click', function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // trackpad pinch / Ctrl+wheel zooms the hall (plain wheel keeps scrolling the page)
+  wrap.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault(); V.s *= Math.exp(-e.deltaY * .002); apply(true);
+  }, { passive: false });
+  addEventListener('keydown', function (e) {
+    if (!bar.contains(document.activeElement) && document.activeElement !== wrap) return;
+    var k = e.key;
+    if (k === 'ArrowLeft') V.az -= 15; else if (k === 'ArrowRight') V.az += 15; else if (k === 'ArrowUp') V.el -= 5; else if (k === 'ArrowDown') V.el += 5;
+    else if (k === '+' || k === '=') V.s *= 1.12; else if (k === '-') V.s /= 1.12; else return;
+    e.preventDefault(); apply(reduce);
+  });
+})();
 // safety: if the intro never gets to run (e.g. a stalled tab), show the finished hall
 setTimeout(function () { if (intro.progress() === 0 && $('#hallWrap').getBoundingClientRect().top < innerHeight) intro.progress(1); }, 6000);
 
 gsap.from('.zones-head > *', { y: 24, opacity: 0, stagger: .1, duration: 1, scrollTrigger: { trigger: '.zones', start: 'top 75%' } });
 gsap.from('.chip', { y: 16, opacity: 0, stagger: .06, duration: .6, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#zoneChips', start: 'top 92%' } });
 gsap.from('.steps li', { y: 40, opacity: 0, stagger: .12, duration: .9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
+gsap.from('.host-photo, .host-grid > div > *', { y: 30, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.host', start: 'top 78%' } });
 gsap.from('.closing h2', { opacity: 0, letterSpacing: '.2em', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });
 addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();

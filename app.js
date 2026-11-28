@@ -21,6 +21,7 @@ if (MOTION) root.classList.add('motion');
 var q = new URLSearchParams(location.search);
 var named = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 $$('[data-guest-pass]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.pass; });
+if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) nm.textContent = 'You’re invited'; }
 $$('[data-guest-letter]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.letter; });
 if (named) document.title = named + ', you’re invited — Immersive Yoga';
 
@@ -50,6 +51,7 @@ $$('[data-meta]').forEach(function (e) { e.textContent = wd + ' · ' + rangeStr 
 $$('[data-text]').forEach(function (e) { e.textContent = E[e.dataset.text]; });
 
 /* ================= CONTENT ================= */
+if (named) { var hl = $('.hero-line'); if (hl) hl.insertAdjacentHTML('beforebegin', '<p class="hero-for">' + esc(named) + ', your evening awaits</p>'); }
 (function () {
   var h = $('#heroTitle'), t = h.textContent;
   h.setAttribute('aria-label', t);
@@ -71,7 +73,7 @@ var ICON = {
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'
 };
 var facts = [['date', 'Date', wd + ', ' + dayN + ' ' + monthS], ['time', 'Time', rangeStr], ['doors', 'Doors open', E.doors],
-  ['venue', 'Venue', E.venueName], ['pin', 'Address', E.venueAddress, 'wide']];
+  ['venue', 'Venue', E.venueName + ', ' + E.venueAddress, 'wide']];
 $('#facts').innerHTML = facts.map(function (f) {
   return '<div class="tile' + (f[3] ? ' ' + f[3] : '') + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[f[0]] + '</svg>' + f[1] + '</dt><dd>' + esc(f[2]) + '</dd></div>';
 }).join('');
@@ -112,7 +114,8 @@ $('#ticketNo').textContent = ticketNo;
 })();
 $('#bring').innerHTML = E.bring.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
 $('#map').href = E.mapUrl;
-$('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('I’m going to Immersive Yoga on ' + dayN + ' ' + monthS + '. Take a look: ' + location.origin + location.pathname);
+var festAbs = new URL(E.festivalUrl || '/', location.href).href;
+$('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Join me at the Immersive Yoga Festival, Sat ' + dayN + ' ' + monthS.slice(0, 3) + ', Surat. Zones from ₹1,500: ' + festAbs + '?utm_source=pass&utm_medium=whatsapp&utm_campaign=referral');
 // equaliser bars under the headset copy
 $('#eq').innerHTML = Array.from({ length: 28 }, function () {
   return '<i style="animation-duration:' + rand(.9, 1.8).toFixed(2) + 's;animation-delay:-' + rand(0, 2).toFixed(2) + 's"></i>';
@@ -223,10 +226,10 @@ drawWaves(0);
     '<circle cx="' + CX + '" cy="' + CY + '" r="73" fill="#0b1024"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + fill('shambho') + '" fill-opacity="' + (id === 'shambho' ? .65 : .5) + '"/>' +
     '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff"/>' +
-    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Jost">STAGE</text>';
+    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Inter">STAGE</text>';
   $('#miniMapCap').textContent = 'Your zone: ' + z.name + '. ' + z.where + '.';
-  var row = $('#facts');
-  row.insertAdjacentHTML('beforeend', '<div class="tile wide zone-tile" style="--c:' + z.color + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Your zone</dt><dd>' + esc(z.name) + ' · ' + esc(z.where) + '</dd></div>');
+  var gz = $('#gateZone'); if (gz) { gz.hidden = false; gz.style.setProperty('--c', z.color); gz.innerHTML = '<i></i>' + esc(z.name) + ' · ' + esc(z.tier); }
+  var passCard = $('.pass'); if (passCard) passCard.style.setProperty('--zc', z.color);
 })();
 
 /* ================= COUNTDOWN (built once; digits update in place) ================= */
@@ -338,7 +341,7 @@ function field(canvas, opts) {
 }
 field($('#gateMotes'), { n: 70, colors: ['#cee9fd', '#89c5f3', '#f2cf8c'], rise: true, speed: .6 });
 field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'], rise: true });
-field($('#orbs'), { n: 34, colors: ['rgba(137,197,243,A)', 'rgba(206,233,253,A)', 'rgba(242,207,140,A)'], rise: true, glow: true, rMin: 1.2, rMax: 3.2, speed: 1.4 });
+field($('#orbs'), { n: 16, colors: ['rgba(137,197,243,A)', 'rgba(206,233,253,A)', 'rgba(242,207,140,A)'], rise: true, glow: true, rMin: 1.2, rMax: 3.2, speed: 1.4 });
 field($('#stars'), { n: 170, colors: ['#e8f4ff', '#cee9fd', '#f2cf8c'] });
 
 /* ================= PETAL STAGE =================
@@ -586,9 +589,9 @@ enter.addEventListener('click', function () {
   }, MOTION ? 2300 : 50);
   if (MOTION) {
     gsap.fromTo('.hero-img', { scale: 1.3, filter: 'brightness(.35)' }, { scale: 1.08, filter: 'brightness(1)', duration: 3.4, ease: 'power2.out', delay: .6 });
-    gsap.from('.hero-date, .hero-line', { y: 24, opacity: 0, duration: 1.4, stagger: .2, ease: 'power3.out', delay: 2.6 });
+    gsap.from('.hero-date, .hero-line, .hero-for', { y: 24, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: 1.6 });
     gsap.from('.arch .om', { scale: 0, svgOrigin: '50 1', duration: 1.6, ease: 'back.out(1.6)', delay: 1.8 });
-    gsap.from('.hero-title .ch', { opacity: 0, y: 40, filter: 'blur(12px)', duration: 1.4, stagger: .05, ease: 'power3.out', delay: 2 });
+    gsap.from('.hero-title .ch', { opacity: 0, y: 40, filter: 'blur(12px)', duration: 1.2, stagger: .04, ease: 'power3.out', delay: 1.2 });
     gsap.from('.arch .pond.l', { xPercent: -80, opacity: 0, duration: 1.8, ease: 'power3.out', delay: 1.9 });
     gsap.from('.arch .pond.r', { xPercent: 80, opacity: 0, duration: 1.8, ease: 'power3.out', delay: 1.9 });
   }
@@ -619,8 +622,7 @@ if (window.Lenis) {
 })();
 
 // the thread of light: page progress
-gsap.to('.thread i', { scaleY: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
-gsap.to('.thread b', { top: '100%', ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
+gsap.to('.thread i', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
 
 // cursor glow
 if (finePointer) {
@@ -681,7 +683,7 @@ gsap.from('#headset figure', { clipPath: 'inset(12% 12% 12% 12% round 24px)', du
 var track = $('#track'), steps = $$('.step', track);
 function dist() { return Math.max(0, track.scrollWidth - innerWidth); }
 var flowTween = gsap.to(track, { x: function () { return -dist(); }, ease: 'none',
-  scrollTrigger: { trigger: '#flow', start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: 1, invalidateOnRefresh: true,
+  scrollTrigger: { trigger: '#flow', start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: 1, invalidateOnRefresh: true, snap: { snapTo: 1 / (steps.length - 1), duration: { min: .2, max: .6 }, delay: .1, ease: 'power1.inOut' },
     onUpdate: function (st) {
       $('#flowBar').style.transform = 'scaleX(' + st.progress + ')';
       $('#flowN').textContent = '0' + Math.min(steps.length, 1 + Math.floor(st.progress * steps.length * .999));
@@ -697,7 +699,7 @@ gsap.from('.flow-head > *', { y: 30, opacity: 0, stagger: .12, duration: 1, scro
 
 /* --- community: lines unmask, polaroids drop onto the cord --- */
 gsap.to('.community .big span', { clipPath: 'inset(0 0 0% 0)', y: 0, stagger: .25, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.community .big', start: 'top 80%' } });
-gsap.from('.polaroid', { y: -160, opacity: 0, rotation: function () { return rand(-25, 25); }, stagger: .14, duration: 1.4, ease: 'elastic.out(1, .55)', scrollTrigger: { trigger: '.cord-wrap', start: 'top 85%' } });
+gsap.from('.polaroid', { y: -160, opacity: 0, rotation: function () { return rand(-25, 25); }, stagger: .14, duration: 1.1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.cord-wrap', start: 'top 85%' } });
 if (lenis) lenis.on('scroll', function (e) { gsap.to('#cord', { skewX: gsap.utils.clamp(-6, 6, e.velocity * .25), duration: .5, overwrite: true }); });
 // drag to scroll the cord with a mouse
 (function () {
