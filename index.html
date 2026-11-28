@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <link rel="preload" as="image" href="media/crowd-community.webp">
-<link rel="stylesheet" href="festival.css?v=15">
+<link rel="stylesheet" href="festival.css?v=16">
 </head>
 <body>
 
@@ -107,21 +107,30 @@
     <!-- labels float above the 3D hall in screen space -->
     <div class="labels" id="labels" aria-hidden="true"></div>
   </div>
-  <div class="hall-controls" role="toolbar" aria-label="3D view of the hall" id="hallControls">
-    <div class="seg" role="group" aria-label="Drag mode">
-      <button type="button" data-mode="rotate" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Rotate</button>
-      <button type="button" data-mode="move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Move</button>
+  <div class="hall-tools">
+    <button type="button" class="tools-toggle" id="toolsToggle" aria-expanded="false" aria-controls="hallTools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      <span>Adjust view</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="tools-body" id="hallTools" hidden>
+    <div class="hall-controls" role="toolbar" aria-label="3D view of the hall" id="hallControls">
+      <div class="seg" role="group" aria-label="Drag mode">
+        <button type="button" data-mode="rotate" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Rotate</button>
+        <button type="button" data-mode="move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Move</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="ic" data-act="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/></svg></button>
+      <button type="button" class="ic" data-act="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+      <button type="button" class="ic" data-act="up" aria-label="Tilt up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button type="button" class="ic" data-act="down" aria-label="Tilt down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="ic" data-act="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="ic" data-act="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="reset" data-act="reset" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Reset</span></button>
     </div>
-    <span class="sep" aria-hidden="true"></span>
-    <button type="button" class="ic" data-act="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/></svg></button>
-    <button type="button" class="ic" data-act="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
-    <button type="button" class="ic" data-act="up" aria-label="Tilt up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-    <button type="button" class="ic" data-act="down" aria-label="Tilt down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button type="button" class="ic" data-act="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-    <button type="button" class="ic" data-act="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button type="button" class="reset" data-act="reset" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Reset</span></button>
+    <p class="hall-hint" id="hallHint"><span class="mouse">Drag to rotate · Shift-drag to move · Ctrl/⌘ + scroll to zoom</span><span class="touch">Swipe sideways to rotate · switch to Move to pan</span></p>
+    </div>
   </div>
-  <p class="hall-hint" id="hallHint"><span class="mouse">Drag to rotate · Shift-drag to move · Ctrl/⌘ + scroll to zoom</span><span class="touch">Swipe sideways to rotate · switch to Move to pan</span></p>
 
   <div class="wrap zone-side">
     <div class="zone-chips" role="radiogroup" aria-label="Zones" id="zoneChips"></div>
@@ -205,12 +214,14 @@ window.FESTIVAL = {
   startISO: "2026-12-19T18:00:00+05:30",     // from SortMyScene: Sat 19 Dec 2026, 6:00 PM (IST)
   endISO:   "2026-12-19T21:30:00+05:30",     // 9:30 PM
   ticketsUrl: "https://sortmyscene.com/event/immersive-yoga-festival-dec-19-2026/tickets",
+  // zone colours = the yoga mat colours in the final hall layout (Shambho red, Shankara light green,
+  // Sadashiv dark green, Samba blue). Keep them matched to the mats.
   zones: [
-    { id: "shambho",  name: "Shambho",  tier: "Tier 1 · Premium",   color: "#f2cf8c", price: 3000, group: 12500, mats: "~600", ticket: "Shambho",
+    { id: "shambho",  name: "Shambho",  tier: "Tier 1 · Premium",   color: "#ff7a7a", price: 3000, group: 12500, mats: "~600", ticket: "Shambho",
       where: "The central circle: eight full rings around the centre stage. Closest to the facilitator, the light and the sound." },
-    { id: "shankara", name: "Shankara", tier: "Tier 2",             color: "#cee9fd", price: 2000, group: 8000,  mats: "~304", ticket: "Sadashiv / Shankar",
+    { id: "shankara", name: "Shankara", tier: "Tier 2",             color: "#9be3a8", price: 2000, group: 8000,  mats: "~304", ticket: "Sadashiv / Shankar",
       where: "Arched rows between the circle and the fixed stage, every mat turned toward the centre." },
-    { id: "sadashiv", name: "Sadashiv", tier: "Tier 2",             color: "#3fd0c9", price: 2000, group: 8000,  mats: "~376", ticket: "Sadashiv / Shankar",
+    { id: "sadashiv", name: "Sadashiv", tier: "Tier 2",             color: "#3fbf7f", price: 2000, group: 8000,  mats: "~376", ticket: "Sadashiv / Shankar",
       where: "Arched rows just behind the circle, wrapping round toward the centre stage." },
     { id: "samba",    name: "Samba",    tier: "Tier 3 · Entry",     color: "#6ea8ff", price: 1500, group: 6000,  mats: "~311", ticket: "Samba",
       where: "The rear band by the back wall, with the whole hall and the circle in view." }
@@ -222,6 +233,6 @@ window.FESTIVAL = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="festival.js?v=14"></script>
+<script src="festival.js?v=18"></script>
 </body>
 </html>

@@ -310,7 +310,7 @@ $$('.zone', plan).forEach(function (svg) { drawZone(svg, ZONES[svg.dataset.zone]
 
 // anchors sit on each zone's plane; labels follow them in screen space
 // label anchors on each zone's far edge, so names sit beside their zone, not on it
-var ANCHOR = { shankara: [24, 6], shambho: [52.6, 2], sadashiv: [74, 6], samba: [93, 98] };
+var ANCHOR = { shankara: [24, 6], shambho: [52.6, 2], sadashiv: [70, 98], samba: [93, 4] };
 var anchors = {}, labels = {};
 Object.keys(ANCHOR).forEach(function (id) {
   var a = document.createElement('div'); a.className = 'layer anchor z-' + id;
@@ -325,10 +325,18 @@ function placeLabels() {
   ['shambho', 'shankara', 'sadashiv', 'samba'].forEach(function (id) {
     var r = anchors[id].getBoundingClientRect(), el = labels[id], w = el.offsetWidth, hgt = el.offsetHeight;
     var x = r.left - box.left, y = r.top - box.top - 8;
-    x = Math.max(w / 2 + 6, Math.min(box.width - w / 2 - 6, x));      // keep inside the hall
-    for (var k = 0; k < 6; k++) {                                        // nudge down until clear of earlier labels
-      var hit = placed.some(function (p) { return Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < hgt + 4; });
-      if (!hit) break; y += hgt + 6;
+    var minX = w / 2 + 6, maxX = box.width - w / 2 - 6;
+    x = Math.max(minX, Math.min(maxX, x));                              // keep inside the hall
+    // the raised Shambho circle is an obstacle for the other labels
+    var disc = $('.zone[data-zone="shambho"] .fill').getBoundingClientRect();
+    var d = { l: disc.left - box.left - 6, r: disc.right - box.left + 6, t: disc.top - box.top - 4, b: disc.bottom - box.top + 4 };
+    var onDisc = function () { return id !== 'shambho' && x + w / 2 > d.l && x - w / 2 < d.r && y > d.t && y - hgt < d.b; };
+    var onLabel = function () { return placed.some(function (p) { return Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < hgt + 4; }); };
+    var dir = x < (d.l + d.r) / 2 ? -1 : 1;
+    for (var k = 0; k < 40 && (onDisc() || onLabel()); k++) {
+      var nx = x + dir * 10;
+      if (nx >= minX && nx <= maxX) x = nx;                             // slide sideways away from the circle first
+      else y += 8;                                                      // no room at the edge: step down instead
     }
     placed.push({ x: x, y: y, w: w });
     el.style.left = x + 'px'; el.style.top = y + 'px';
@@ -436,6 +444,15 @@ function followLabels(ms) {                        // track the labels for a sho
 addEventListener('resize', function () { followLabels(300); });
 
 /* ================= WITHOUT MOTION: the exploded hall, static ================= */
+/* ---------- collapsible "Adjust view" strip ---------- */
+(function () {
+  var t = $('#toolsToggle'), body = $('#hallTools');
+  t.addEventListener('click', function () {
+    var open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open)); body.hidden = !open;
+  });
+})();
+
 /* ---------- view controls: rotate (azimuth + elevation), move (pan), zoom ----------
    azimuth spins the floor on its own axis (#spin); elevation, pan and zoom act
    on the camera wrapper (#tilt). Plain transforms, no inherited variables. */
