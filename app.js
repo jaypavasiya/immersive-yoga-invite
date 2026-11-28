@@ -37,13 +37,16 @@ var hh = local.getUTCHours(), mm = local.getUTCMinutes();
 var timeStr = ((hh % 12) || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (hh < 12 ? ' AM' : ' PM');
 var dayN = local.getUTCDate(), monthS = M[local.getUTCMonth()], yearN = local.getUTCFullYear(), wd = D[local.getUTCDay()];
 var hours = E.durationMin / 60;
+var endL = new Date(local.getTime() + E.durationMin * 60000), eh = endL.getUTCHours(), em = endL.getUTCMinutes();
+var endStr = ((eh % 12) || 12) + (em ? ':' + String(em).padStart(2, '0') : '') + (eh < 12 ? ' AM' : ' PM');
+var rangeStr = (timeStr.slice(-2) === endStr.slice(-2) ? timeStr.slice(0, -3) : timeStr) + '–' + endStr;   // 6–9:30 PM
 $$('[data-day]').forEach(function (e) { e.textContent = dayN; });
 $$('[data-month]').forEach(function (e) { e.textContent = monthS; });
 $$('[data-year]').forEach(function (e) { e.textContent = yearN; });
 $$('[data-weekday]').forEach(function (e) { e.textContent = wd; });
 $$('[data-time]').forEach(function (e) { e.textContent = timeStr; });
 $$('[data-chip]').forEach(function (e) { e.textContent = wd + ' · ' + dayN + ' ' + monthS + ' · ' + timeStr; });
-$$('[data-meta]').forEach(function (e) { e.textContent = wd + ' · ' + timeStr + ' · ' + hours + ' hours'; });
+$$('[data-meta]').forEach(function (e) { e.textContent = wd + ' · ' + rangeStr + ' · Surat'; });
 $$('[data-text]').forEach(function (e) { e.textContent = E[e.dataset.text]; });
 
 /* ================= CONTENT ================= */
@@ -67,7 +70,7 @@ var ICON = {
   venue: '<path d="M12 3c5 5 5 11 0 18-5-7-5-13 0-18z"/><path d="M5 21h14"/>',
   pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'
 };
-var facts = [['date', 'Date', wd + ', ' + dayN + ' ' + monthS], ['time', 'Time', timeStr + ' · ' + hours + ' hours'], ['doors', 'Doors open', E.doors],
+var facts = [['date', 'Date', wd + ', ' + dayN + ' ' + monthS], ['time', 'Time', rangeStr], ['doors', 'Doors open', E.doors],
   ['venue', 'Venue', E.venueName], ['pin', 'Address', E.venueAddress, 'wide']];
 $('#facts').innerHTML = facts.map(function (f) {
   return '<div class="tile' + (f[3] ? ' ' + f[3] : '') + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[f[0]] + '</svg>' + f[1] + '</dt><dd>' + esc(f[2]) + '</dd></div>';
@@ -195,6 +198,34 @@ function drawWaves(t) {
 }
 drawWaves(0);
 
+/* ================= THE GUEST'S ZONE (?zone=) ================= */
+(function () {
+  var id = (q.get('zone') || '').toLowerCase(), z = E.zones && E.zones[id];
+  if (E.festivalUrl && $('#festLink')) $('#festLink').href = E.festivalUrl;
+  if (!z) return;
+  var tag = $('#zoneTag');
+  tag.hidden = false; tag.style.setProperty('--c', z.color);
+  tag.innerHTML = '<i></i><b>' + esc(z.name) + '</b><span>' + esc(z.tier) + ' · mats ' + esc(z.codes) + '</span>';
+  // mini hall map with the guest's zone lit
+  var CX = 202, CY = 82.5, dim = '#2a3150';
+  var fill = function (k) { return k === id ? z.color : dim; };
+  var map = $('#miniMap');
+  map.hidden = false;
+  $('svg', map).innerHTML =
+    '<rect x="1" y="1" width="382" height="163" rx="6" fill="#0b1024" stroke="#2c3a66"/>' +
+    '<rect x="6" y="28" width="46" height="109" rx="3" fill="#1a1f3a"/>' +
+    '<rect x="60" y="4" width="142" height="157" rx="3" fill="' + fill('shankara') + '" fill-opacity="' + (id === 'shankara' ? .55 : .5) + '"/>' +
+    '<rect x="202" y="4" width="120" height="157" rx="3" fill="' + fill('sadashiv') + '" fill-opacity="' + (id === 'sadashiv' ? .55 : .5) + '"/>' +
+    '<rect x="325" y="4" width="55" height="157" rx="3" fill="' + fill('samba') + '" fill-opacity="' + (id === 'samba' ? .6 : .5) + '"/>' +
+    '<circle cx="' + CX + '" cy="' + CY + '" r="73" fill="#0b1024"/>' +
+    '<circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + fill('shambho') + '" fill-opacity="' + (id === 'shambho' ? .65 : .5) + '"/>' +
+    '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff"/>' +
+    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Manrope">STAGE</text>';
+  $('#miniMapCap').textContent = 'Your zone: ' + z.name + '. ' + z.where + '.';
+  var row = $('#facts');
+  row.insertAdjacentHTML('beforeend', '<div class="tile wide zone-tile" style="--c:' + z.color + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Your zone</dt><dd>' + esc(z.name) + ' · ' + esc(z.where) + '</dd></div>');
+})();
+
 /* ================= COUNTDOWN (built once; digits update in place) ================= */
 var countEl = $('#count'), cells = {};
 countEl.innerHTML = ['days', 'hours', 'minutes', 'seconds'].map(function (k) { return '<div><b data-k="' + k + '">00</b><span>' + k + '</span></div>'; }).join('');
@@ -219,7 +250,7 @@ $('#cal').addEventListener('click', function () {
   var escI = function (s) { return String(s).replace(/([,;\\])/g, '\\$1'); };
   var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Immersive Yoga//Invite//EN', 'BEGIN:VEVENT',
     'UID:immersive-yoga-' + f(start) + '@invite', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(start), 'DTEND:' + f(end),
-    'SUMMARY:Immersive Yoga Experience', 'LOCATION:' + escI(E.venueName + ', ' + E.venueAddress),
+    'SUMMARY:Immersive Yoga Festival', 'LOCATION:' + escI(E.venueName + ', ' + E.venueAddress),
     'DESCRIPTION:' + escI('Two hours of movement, breath and sound. Doors open ' + E.doors + '.'),
     'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:Immersive Yoga tonight', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
@@ -312,7 +343,7 @@ field($('#stars'), { n: 170, colors: ['#e8f4ff', '#cee9fd', '#f2cf8c'] });
    dragging brushes. Touch: sideways swipes brush (touch-action: pan-y keeps
    vertical scrolling native, so the page never feels stuck). ~25% uncovered
    → the rest blow away, a ring settles AROUND the date text, a few drift. */
-var petalApi = (function () {
+var petalApi = !$('#petalStage') ? { build: function () {} } : (function () {
   var stage = $('#petalStage'), layer = $('#petalLayer'), card = $('#dateCard'), hint = $('#petalHint'), skip = $('#petalSkip');
   var SRC = ['lotus-white', 'lotus-ice', 'lotus-blue', 'lotus-deep', 'lavender', 'marigold', 'lotus-ice', 'lotus-white']
     .map(function (n) { return 'media/petals/' + n + '.svg'; });
@@ -624,7 +655,7 @@ $$('.divider').forEach(function (d) {
 });
 // date section: the countdown boxes rise (the boxes persist; only digits change)
 gsap.from('.count div', { y: 30, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.count', start: 'top 92%' } });
-gsap.from('.date .kicker, .petal-hint', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
+gsap.from('.date .kicker', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
 
 /* --- headset (desktop): pin and crossfade the four lines; phones: stacked --- */
 var mm2 = gsap.matchMedia();
