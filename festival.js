@@ -31,6 +31,9 @@ var D = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 var wd = D[S.local.getUTCDay()], dayN = S.local.getUTCDate(), mon = M[S.local.getUTCMonth()], yr = S.local.getUTCFullYear();
 var range = S.time.replace(' PM', '') + '–' + E.time;    // 6–9:30 PM
 $$('[data-when]').forEach(function (e) { e.textContent = wd + ' ' + dayN + ' ' + mon + ' · ' + range; });
+$$('[data-wd]').forEach(function (e) { e.textContent = wd; });
+$$('[data-dm]').forEach(function (e) { e.textContent = dayN + ' ' + mon; });
+$$('[data-range]').forEach(function (e) { e.textContent = range; });
 $$('[data-day]').forEach(function (e) { e.textContent = dayN; });
 $$('[data-month]').forEach(function (e) { e.textContent = mon; });
 $$('[data-year]').forEach(function (e) { e.textContent = yr; });
@@ -202,7 +205,7 @@ field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'] });
   }
   function reveal() {
     var hadFocus = document.activeElement === skip;
-    card.classList.add('is-revealed'); hint.classList.add('is-hidden'); skip.classList.add('is-hidden'); skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true');
+    card.classList.add('is-revealed'); document.documentElement.classList.add('date-revealed'); hint.classList.add('is-hidden'); skip.classList.add('is-hidden'); skip.tabIndex = -1; skip.setAttribute('aria-hidden', 'true');
     if (hadFocus) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
   }
   function ringPos(k) {
@@ -278,6 +281,7 @@ var CX = 202, CY = 82.5, R_CIRCLE = 70;          // Shambho circle: 140 ft acros
 var plan = $('#plan'), labelsBox = $('#labels'), chipsBox = $('#zoneChips'), panel = $('#zonePanel');
 var ZONES = {};
 F.zones.forEach(function (z) { ZONES[z.id] = z; });
+var each = function (z) { return z.group ? Math.round(z.group / 5) : z.price; };   // per person in a group of 5
 var CODES = { shambho: 'SH1–SH600', shankara: 'SK1–SK304', sadashiv: 'SD1–SD376', samba: 'SA1–SA311' };
 
 function arcs(rMin, rMax, step, color, dash) {
@@ -293,7 +297,8 @@ function drawZone(svg, z) {
     body = '<defs>' + glowF + '</defs><circle class="glow" cx="' + CX + '" cy="' + CY + '" r="' + R_CIRCLE + '" fill="none" stroke="' + c + '" stroke-width="6" filter="url(#g-' + id + ')"/>' +
       '<circle class="fill" cx="' + CX + '" cy="' + CY + '" r="' + R_CIRCLE + '" fill="' + c + '" fill-opacity=".2" stroke="' + c + '" stroke-width="1.4"/>' +
       arcs(14, 66, 7.4, c, '2.2 1.6') +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff" stroke="#fff" stroke-width=".8"/>';
+      '<circle class="stage-ring" cx="' + CX + '" cy="' + CY + '" r="11" fill="none" stroke="#f2cf8c" stroke-width="1" stroke-dasharray="2 2"/>' +
+      '<circle class="stage-dot" cx="' + CX + '" cy="' + CY + '" r="7.5" fill="#f2cf8c" fill-opacity=".9" stroke="#fff6e0" stroke-width=".8"/>';
   } else {
     var rect = id === 'shankara' ? [60, 3, CX - 60, 159] : id === 'sadashiv' ? [CX, 3, 322 - CX, 159] : [325, 3, 56, 159];
     var mask = id === 'samba' ? '' : '<mask id="m-' + id + '" maskUnits="userSpaceOnUse"><rect x="0" y="0" width="384" height="165" fill="#fff"/><circle cx="' + CX + '" cy="' + CY + '" r="' + (R_CIRCLE + 3) + '" fill="#000"/></mask>';
@@ -316,9 +321,16 @@ Object.keys(ANCHOR).forEach(function (id) {
   var a = document.createElement('div'); a.className = 'layer anchor z-' + id;
   a.style.cssText = 'inset:auto;left:' + ANCHOR[id][0] + '%;top:' + ANCHOR[id][1] + '%;width:1px;height:1px';   // inset first, or it resets left/top
   $('#spin').appendChild(a); anchors[id] = a;
-  var l = document.createElement('span'); l.innerHTML = esc(ZONES[id].name) + '<em>' + rupee(ZONES[id].price) + '</em>'; l.style.setProperty('--c', ZONES[id].color);
+  var l = document.createElement('span'); l.innerHTML = esc(ZONES[id].name) + '<em>' + rupee(each(ZONES[id])) + '</em>'; l.style.setProperty('--c', ZONES[id].color);
   labelsBox.appendChild(l); labels[id] = l;
 });
+var stageL = document.createElement('span'); stageL.className = 'stage-label'; stageL.textContent = 'Centre stage';
+labelsBox.appendChild(stageL);
+function placeStage() {
+  var dot = $('.zone[data-zone="shambho"] .stage-dot'); if (!dot) return;
+  var box = labelsBox.getBoundingClientRect(), r = dot.getBoundingClientRect();
+  stageL.style.left = (r.left + r.width / 2 - box.left) + 'px'; stageL.style.top = (r.bottom - box.top + 6) + 'px';
+}
 function placeLabels() {
   var box = labelsBox.getBoundingClientRect(), placed = [];
   // highest planes first, so lower labels move out of their way
@@ -333,19 +345,21 @@ function placeLabels() {
     var onDisc = function () { return id !== 'shambho' && x + w / 2 > d.l && x - w / 2 < d.r && y > d.t && y - hgt < d.b; };
     var onLabel = function () { return placed.some(function (p) { return Math.abs(p.x - x) < (p.w + w) / 2 + 6 && Math.abs(p.y - y) < hgt + 4; }); };
     var dir = x < (d.l + d.r) / 2 ? -1 : 1;
+    var up = id !== 'shambho' && r.top - box.top < (d.t + d.b) / 2 && d.t - hgt > 0;
     for (var k = 0; k < 40 && (onDisc() || onLabel()); k++) {
       var nx = x + dir * 10;
       if (nx >= minX && nx <= maxX) x = nx;                             // slide sideways away from the circle first
-      else y += 8;                                                      // no room at the edge: step down instead
+      else y += up ? -8 : 8;                                            // no room at the edge: step away from the circle (up for zones behind it, e.g. Samba)
     }
     placed.push({ x: x, y: y, w: w });
     el.style.left = x + 'px'; el.style.top = y + 'px';
   });
+  placeStage();
 }
 
 // chips (accessible radio group) — the 3D hall itself is decorative
 chipsBox.innerHTML = F.zones.map(function (z) {
-  return '<button type="button" class="chip" role="radio" aria-checked="false" tabindex="' + (z.id === 'shambho' ? 0 : -1) + '" data-zone="' + z.id + '" style="--c:' + z.color + '"><i></i>' + esc(z.name) + ' <small>' + rupee(z.price) + '</small></button>';
+  return '<button type="button" class="chip" role="radio" aria-checked="false" tabindex="' + (z.id === 'shambho' ? 0 : -1) + '" data-zone="' + z.id + '" style="--c:' + z.color + '"><i></i>' + esc(z.name) + ' <small>' + rupee(each(z)) + '</small></button>';
 }).join('');
 panel.classList.add('empty');
 panel.innerHTML = '<p>Tap a zone in the hall, or pick one above, to see its place, price and seats.</p>';
@@ -353,6 +367,7 @@ panel.innerHTML = '<p>Tap a zone in the hall, or pick one above, to see its plac
 var current = null, restored = null;
 try { restored = sessionStorage.getItem('iy-zone'); if (!ZONES[restored]) restored = null; } catch (err) { /* ignore */ }
 function select(id, fromUser) {
+  if (fromUser && typeof IY !== 'undefined') IY.once('zone_view', id);
   var z = ZONES[id]; if (!z) return;
   current = id;
   try { sessionStorage.setItem('iy-zone', id); } catch (err) { /* private mode: fine */ }
@@ -371,36 +386,43 @@ function select(id, fromUser) {
   panel.style.setProperty('--zone', z.color);
   document.documentElement.style.setProperty('--zone', z.color);
   panel.innerHTML =
-    '<div><div class="zp-name">' + esc(z.name) + '</div><div class="zp-tier">' + esc(z.tier) + '</div></div>' +
-    '<div class="zp-price"><b>' + rupee(z.price) + '</b><small>per person</small></div>' +
-    '<p class="zp-where">' + esc(z.where) + '</p>' +
-    '<div class="zp-facts"><span>' + esc(z.mats) + ' mats</span><span>Group of 5 · ' + rupee(z.group) + ' <em>save ' + rupee(z.price * 5 - z.group) + '</em></span></div>' +
-    '<div class="zp-cta"><a class="btn primary" id="bookBtn" href="' + bookUrl(id) + '">Book ' + esc(z.name) + ' · ' + rupee(z.price) + ' →</a></div>' +
-    '<p class="zp-note">You’ll finish on SortMyScene. Choose “' + esc(z.ticket) + '” there' + (z.ticket !== z.name ? ' (one ticket covers Shankara and Sadashiv)' : '') + '.</p>';
+    '<div><div class="zp-name">' + esc(z.name) + '</div>' + (z.meaning ? '<div class="zp-tier">' + esc(z.meaning) + '</div>' : '') + '</div>' +
+    '<div class="zp-price"><b>' + rupee(each(z)) + '</b><small>per person, group of 5</small></div>' +
+    '<div class="zp-facts">' + (z.group ? '<span>Group of 5 · ' + rupee(z.group) + (z.price * 5 > z.group ? ' <em>save ' + rupee(z.price * 5 - z.group) + '</em>' : '') + '</span>' : '') + '<span>Single ticket · ' + rupee(z.price) + '</span></div>' +
+    '<div class="zp-cta"><a class="btn primary" id="bookBtn" href="' + bookUrl(id) + '">Book ' + esc(z.name) + ' →</a></div>';
   $('#bookBtn').addEventListener('click', function (e) { e.preventDefault(); leave(id); });
   updateBar(z); document.dispatchEvent(new Event('zonepicked'));
   if (fromUser && MOTION) gsap.fromTo(panel, { y: 12, opacity: .4 }, { y: 0, opacity: 1, duration: .45, ease: 'power2.out', clearProps: 'transform,opacity' });
 }
 function bookUrl(id) {
-  return F.ticketsUrl + '?utm_source=festival-page&utm_medium=zone-selector&utm_campaign=immersive-yoga-surat&zone=' + encodeURIComponent(id);
+  return IY.ticketLink(F.ticketsUrl, id);            // SortMyScene tickets page (same page for every zone; carries the source tags)
 }
-var lastFocus = null;
+
+/* ---------- interest tracker (anonymous) ----------
+   Sends a tiny ping to /track/ when a guest looks at a zone, opens the booking popup,
+   taps "Continue · I'm coming" (→ SortMyScene) or taps WhatsApp help. No names, numbers or IPs:
+   just the action, the zone, where they came from (?utm_source=… or the referring site) and a
+   random per-phone id so each person is counted once. Live numbers: /track/stats.php?key=… */
+var IY = window.IY || { once: function () {}, send: function () {}, ticketLink: function (u) { return u; } };   // see track.js
+var lastFocus = null, leavingId = null;
 function leave(id) {
+  leavingId = id; wentOn = false; IY.once('book_open', id);
   var z = ZONES[id], ov = $('#leaving');
   ov.style.setProperty('--zone', z.color);
   $('#leavingZone').textContent = z.name;
-  $('#leavingTicket').textContent = '“' + z.ticket + '” · ' + rupee(z.price);
+  $('#leavingTicket').textContent = '“' + z.ticket + '”';
   $('#leavingGo').href = bookUrl(id);
   lastFocus = document.activeElement;
   ov.classList.add('on');
   setTimeout(function () { $('#leavingGo').focus(); }, 60);
 }
-function closeLeave() { $('#leaving').classList.remove('on'); if (lastFocus) lastFocus.focus(); }
-$('#leavingBack').addEventListener('click', closeLeave);
+var wentOn = false;
+function closeLeave() { if (!$('#leaving').classList.contains('on')) return; if (leavingId && !wentOn) IY.send('book_close', leavingId); $('#leaving').classList.remove('on'); if (lastFocus) lastFocus.focus(); }
 $('#leavingX').addEventListener('click', closeLeave);
+$('#leavingGo').addEventListener('click', function () { if (leavingId) { wentOn = true; IY.once('continue', leavingId); } });
 $('#leaving').addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeLeave();
-  if (e.key === 'Tab') { var a = $('#leavingGo'), b = $('#leavingBack'); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
+  if (e.key === 'Tab') { var a = $('#leavingGo'), b = $('#leavingX'); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
 });
 $('#leaving').addEventListener('click', function (e) { if (e.target === this) closeLeave(); });
 // coming back with the browser's back button: hide the overlay again
@@ -409,7 +431,7 @@ addEventListener('pageshow', function () { $('#leaving').classList.remove('on');
 // sticky booking bar (phones): mirrors the selected zone
 function updateBar(z) {
   $('#bookBar').style.setProperty('--zone', z.color);
-  $('#bbName').textContent = z.name; $('#bbPrice').textContent = rupee(z.price) + ' per person';
+  $('#bbName').textContent = z.name; $('#bbPrice').textContent = rupee(each(z)) + ' each · group of 5';
 }
 $('#bbBtn').addEventListener('click', function (e) { if (current) { e.preventDefault(); leave(current); } });
 (function () {
@@ -477,6 +499,22 @@ addEventListener('resize', function () { followLabels(300); });
     }
     followLabels(d * 1000 + 120);
   }
+  /* slow constant turn of the hall so guests see every zone from every side.
+     Pauses while someone drags, zooms or uses the controls, and resumes 4 s later. */
+  var autoOn = !reduce, autoPaused = false, autoResume = 0, lastT = 0, hallInView = false;
+  new IntersectionObserver(function (e) { hallInView = e[0].isIntersecting; }).observe(wrap);
+  function pauseAuto() { autoPaused = true; clearTimeout(autoResume); autoResume = setTimeout(function () { autoPaused = false; }, 4000); }
+  function autoTick(t) {
+    requestAnimationFrame(autoTick);
+    var dt = lastT ? Math.min(t - lastT, 50) : 0; lastT = t;
+    if (!autoOn || autoPaused || drag || !hallInView || !plan.classList.contains('ready')) return;
+    V.az += dt * 0.004;                              // 4 degrees a second: one full turn every 90 s
+    gsap.set(spin, { rotationZ: V.az });
+    placeLabels();
+  }
+  requestAnimationFrame(autoTick);
+  ['pointerdown', 'wheel', 'keydown'].forEach(function (ev) { wrap.addEventListener(ev, pauseAuto, { passive: true }); });
+  bar.addEventListener('click', pauseAuto);
   function setMode(m) {
     mode = m;
     $$('[data-mode]', bar).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
@@ -544,9 +582,9 @@ gsap.to('.thread i', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 
 
 // hero entrance + parallax
 gsap.from('.hero-copy > *', { y: 30, opacity: 0, duration: 1.2, stagger: .12, ease: 'power3.out', delay: .2 });
-gsap.fromTo('.hero-media img', { scale: 1.15 }, { scale: 1, duration: 2.4, ease: 'power2.out' });
-gsap.to('.hero-media img', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-gsap.to('.hero-copy', { yPercent: -20, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
+gsap.fromTo('.hero-media img', { scale: 1.08, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'power2.out' });
+if (!document.querySelector('.hero--poster')) gsap.to('.hero-media img', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+if (!document.querySelector('.hero--poster')) gsap.to('.hero-copy', { yPercent: -20, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
 
 // date + countdown
 gsap.from('.date .kicker', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
@@ -566,7 +604,7 @@ intro
   .fromTo('.scan', { left: '0%', opacity: 1 }, { left: '100%', duration: .9, ease: 'none' }, 0)
   .to('.zone', { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'none' }, 0)
   .to('.scan', { opacity: 0, duration: .2 }, .85)
-  .to(plan, { '--rx': '56deg', '--rz': '-30deg', '--sc': matchMedia('(max-width:640px)').matches ? .96 : 1, duration: .9 }, .75)
+  .to(plan, { '--rx': '44deg', '--rz': '-30deg', '--sc': matchMedia('(max-width:640px)').matches ? .96 : 1, duration: .9 }, .75)
   .to(plan, { '--ex': 1, duration: .9, ease: 'power3.out' }, 1.45)
   .to(labelsBox, { opacity: 1, duration: .5 }, 1.9)
   .add(function () { gsap.set('.zone', { clearProps: 'clipPath' }); }, 2.4);
@@ -577,7 +615,6 @@ setTimeout(function () { if (intro.progress() === 0 && $('#hallWrap').getBoundin
 
 gsap.from('.zones-head > *', { y: 24, opacity: 0, stagger: .1, duration: 1, scrollTrigger: { trigger: '.zones', start: 'top 75%' } });
 gsap.from('.chip', { y: 16, opacity: 0, stagger: .06, duration: .6, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#zoneChips', start: 'top 92%' } });
-gsap.from('.steps li', { y: 40, opacity: 0, stagger: .12, duration: .9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
 gsap.from('.host-photo, .host-grid > div > *', { y: 30, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.host', start: 'top 78%' } });
 // closing: fade and rise only (animating letter-spacing re-wraps the line and makes it jump)
 gsap.from('.closing h2', { opacity: 0, y: 34, filter: 'blur(8px)', duration: 1.3, ease: 'power3.out', clearProps: 'filter,transform', scrollTrigger: { trigger: '.closing', start: 'top 80%' } });

@@ -1,0 +1,10 @@
+# only the collector, the dashboard and the feed are reachable; settings and data are not
+DirectoryIndex index.php
+<FilesMatch "^(config|lib)\.php$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store"
+</IfModule>
+Options -Indexes

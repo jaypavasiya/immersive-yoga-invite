@@ -5,47 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07070c">
 <title>Immersive Yoga Festival · Surat · 19 December</title>
-<meta name="description" content="Immersive Yoga Festival at YPD World Convention Centre, Surat. Saturday 19 December, 6–9:30 PM. Choose your zone and book.">
+<meta name="description" content="Immersive Yoga Festival at YPD World Convention Centre, Surat. Saturday 19 December, 7–9 PM. Choose your zone and book.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Immersive Yoga Festival · Surat · 19 December">
-<meta property="og:description" content="An evening of movement, breath and sound through your own headset. Zones from ₹1,500: Shambho, Shankara, Sadashiv, Samba.">
-<meta property="og:image" content="https://immersive-yoga-festival.vercel.app/media/crowd-community.webp">
-<meta property="og:url" content="https://immersive-yoga-festival.vercel.app/">
+<meta property="og:description" content="An evening of movement, breath and sound through your own headset. Zones from ₹1,200: Shambho, Shankara, Sadashiv, Samba.">
+<meta property="og:image" content="https://immersive.gloryyoga.org/media/hero-poster.jpg">
+<meta property="og:url" content="https://immersive.gloryyoga.org/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2307070c'/%3E%3Cpath d='M32 12c6 9 7 21 0 34-7-13-6-25 0-34z' fill='%2389c5f3'/%3E%3Cpath d='M32 46C22 46 13 40 9 30c10-1 19 5 23 16zM32 46c10 0 19-6 23-16-10-1-19 5-23 16z' fill='%232ca9fa'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="media/logo-mark.png">
+<link rel="apple-touch-icon" href="media/logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
-<link rel="preload" as="image" href="media/crowd-community.webp">
-<link rel="stylesheet" href="festival.css?v=18">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&family=Anton&family=Marcellus&family=Mukta:wght@400;500;600&display=swap">
+<link rel="preload" as="image" href="media/logo-mark-512.png">
+<link rel="preload" as="image" media="(max-width: 899px)" href="media/hero-poster.webp" imagesrcset="media/thumbs/hero-poster-720.webp 720w, media/hero-poster.webp 1080w" imagesizes="100vw">
+<link rel="preload" as="image" media="(min-width: 900px)" href="media/hero-poster-wide.webp" imagesrcset="media/thumbs/hero-poster-wide-1600.webp 1600w, media/hero-poster-wide.webp 2560w" imagesizes="100vw">
+<link rel="stylesheet" href="festival.css?v=53">
 </head>
 <body>
+
+<!-- ================= ENTRY: black screen, logo fades in, tap to enter (starts the music) ================= -->
+<div class="entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entryWord">
+  <button class="entry-tap" id="entryTap" type="button" aria-describedby="entryHint">
+    <span class="entry-ripples" aria-hidden="true"><i></i><i></i><i></i></span>
+    <img class="entry-logo" src="media/logo-mark-512.png" width="512" height="512" alt="">
+    <span class="entry-word" id="entryWord">Immersive Yoga</span>
+    <span class="entry-hint" id="entryHint">Tap to begin your immersive journey</span>
+  </button>
+</div>
 
 <div class="thread" aria-hidden="true"><i></i></div>
 
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="Immersive Yoga Festival, back to top"><span lang="sa">ॐ</span> Immersive Yoga</a>
-  <a class="btn small" id="topCta" href="#zones">Book · from ₹1,500</a>
+  <a class="brand" href="#top" aria-label="Immersive Yoga Festival, back to top"><img class="brand-mark" src="media/logo-mark.png" width="34" height="34" alt=""><span class="brand-word">Immersive Yoga</span></a>
+  <a class="btn small" id="topCta" href="#zones">Book · from ₹1,200</a>
 </header>
 
 <main id="top">
 <!-- ================= HERO ================= -->
-<section class="hero">
-  <div class="hero-media"><img src="media/crowd-community.webp" srcset="media/thumbs/crowd-community-900.jpg 900w, media/crowd-community.webp 1600w" sizes="100vw" alt="A circle of participants in white with glowing headsets, arms linked under blue light"></div>
+<section class="hero hero--poster">
+  <div class="hero-media"><picture><source media="(min-width: 900px)" srcset="media/thumbs/hero-poster-wide-1600.webp 1600w, media/hero-poster-wide.webp 2560w" sizes="100vw"><img src="media/hero-poster.webp" srcset="media/thumbs/hero-poster-720.webp 720w, media/hero-poster.webp 1080w" sizes="(min-width: 900px) 46vw, 100vw" width="1080" height="1935" alt="Immersive Yoga Festival, Surat: Yash Moradiya in a glowing headset, hands in namaste, above a candlelit stage and a crowd in headsets"></picture></div>
   <div class="hero-shade" aria-hidden="true"></div>
   <canvas id="heroDust" aria-hidden="true"></canvas>
   <div class="hero-copy wrap">
-    <p class="hero-place">YPD World Convention Centre · Surat</p>
-    <h1 class="hero-title" id="heroTitle">Immersive Yoga Festival</h1>
-    <p class="hero-when" data-when></p>
-    <p class="hero-line">Movement, breath and sound through your own headset. 1,591 mats around one centre stage.</p>
+    <h1 class="hero-title sr-only" id="heroTitle">Immersive Yoga Festival, Surat</h1>
+    <p class="hero-when"><span class="hw-date"><span data-wd>Saturday</span>, <a class="hw-secret" href="#date" aria-label="Date hidden. Scroll down to reveal it"><span data-dm>19 December</span></a></span><span class="hw-time" data-range>7–9 PM</span></p>
+    <p class="hero-place">YPD World Convention Centre, Surat</p>
+    <p class="hero-line">A multi-sensory journey with movement, breath and sound through your own headset.</p>
     <div class="hero-cta">
       <a class="btn primary" href="#zones">Choose your zone</a>
       <a class="btn" href="#journey">How it works</a>
     </div>
-    <p class="hero-price">From ₹1,500 · 4 zones · 1,591 mats</p>
   </div>
   <span class="scroll-cue" aria-hidden="true"></span>
+</section>
+
+<!-- ================= GLIMPSE: silent looping film from a past session (Rajkot) ================= -->
+<section class="glimpse" id="glimpse" aria-label="A glimpse of Immersive Yoga">
+  <div class="glimpse-frame">
+    <video id="glimpseVideo" muted playsinline loop preload="none" poster="media/video/glimpse-poster.jpg"
+      data-src-small="media/video/glimpse-720.mp4" data-src-large="media/video/glimpse-1080.mp4"
+      aria-label="Film from an Immersive Yoga session: hundreds of people in white with glowing headsets around a candlelit centre stage"></video>
+    <button class="glimpse-sound" id="glimpseSound" type="button" aria-pressed="false" aria-label="Play the film's sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="x" d="M17 9l5 6M22 9l-5 6"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    </button>
+  </div>
+  <p class="glimpse-line">Glimpse of Immersive Yoga</p>
 </section>
 
 <!-- ================= DATE: PETAL STAGE (moved from the pass) ================= -->
@@ -72,7 +97,7 @@
 <section class="zones" id="zones">
   <div class="wrap zones-head">
     <p class="kicker">Hall 3 · Four zones</p>
-    <h2>Choose where you’ll practise</h2>
+    <h2>Choose where you will practice</h2>
     <p class="zones-sub">Every mat faces the centre stage. Tap a zone to see it lift out of the hall.</p>
   </div>
 
@@ -86,8 +111,9 @@
         <!-- floor -->
         <svg class="layer floor" viewBox="0 0 384 165" preserveAspectRatio="none">
           <rect x="1" y="1" width="382" height="163" rx="3" fill="#0b1024" stroke="#2c3a66" stroke-width="1.2"/>
-          <rect x="6" y="28" width="46" height="109" rx="2" fill="#1a1f3a" stroke="#3b4a80" stroke-width=".8"/>
-          <text x="29" y="84" fill="#9aa5cf" font-size="8" font-family="Inter" letter-spacing="1" text-anchor="middle" transform="rotate(90 29 84)">STAGE</text>
+          <!-- fixed stage area (left wall): kept empty for branding/sponsor boards. The floor-coloured text below is invisible
+               but keeps Chrome's 3D depth sorting stable (without it the raised Shambho circle gets sliced). -->
+          <text x="29" y="84" fill="#0b1024" font-size="8" font-family="Inter" text-anchor="middle" transform="rotate(90 29 84)" aria-hidden="true">.</text>
           <g fill="none" stroke="#cee9fd" stroke-opacity=".16" stroke-width="1" stroke-dasharray="3 3"><rect x="60" y="3" width="262" height="159" rx="2"/><rect x="325" y="3" width="56" height="159" rx="2"/><circle cx="202" cy="82.5" r="70"/></g>
           <rect x="70" y="2" width="20" height="16" rx="1.5" fill="#20263f"/><rect x="70" y="147" width="20" height="16" rx="1.5" fill="#20263f"/>
           <line x1="202" y1="164" x2="202" y2="84" stroke="#cee9fd" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 3"/>
@@ -136,56 +162,107 @@
 
   <div class="wrap zone-side">
     <div class="zone-chips" role="radiogroup" aria-label="Zones" id="zoneChips"></div>
+    <p class="price-note">Prices shown are per person when you book as a group of 5.</p>
     <article class="zone-panel" id="zonePanel" aria-live="polite"></article>
-    <p class="fineprint">Mat counts are approximate, from the final hall layout.</p>
   </div>
 </section>
 
 <!-- ================= ARRIVAL JOURNEY ================= -->
-<section class="journey" id="journey">
-  <div class="wrap">
-    <p class="kicker">Your arrival</p>
-    <h2>From the door to your mat</h2>
-    <ol class="steps">
-      <li><span class="n">1</span><h3>Arrival &amp; footwear</h3><p>Shoes come off at the main entrance, before the petal walk. Racks and drop-off benches on both wings.</p></li>
-      <li><span class="n">2</span><h3>Petal pathway</h3><p>A flower-petal carpet down a covered walk, with a welcome from the team along the way.</p></li>
-      <li><span class="n">3</span><h3>Entrance lobby</h3><p>Leave your belongings at the counters in numbered pouches. Photo booth on the left.</p></li>
-      <li><span class="n">4</span><h3>Practice arena</h3><p>Hall 3. Find your zone, take your mat and your headset, and face the centre stage.</p></li>
+<section class="xp" id="journey" aria-labelledby="xpTitle">
+  <header class="xp-head wrap">
+    <p class="kicker">Experience flow</p>
+    <h2 id="xpTitle">From arrival to inner stillness</h2>
+    <p class="xp-sub">A 2-hour multisensory journey, guided through your headset.</p>
+  </header>
+  <div class="xp-stage" id="xpStage" aria-roledescription="carousel" aria-label="The six stages of the evening">
+    <span class="xp-floor" aria-hidden="true"></span>
+    <ol class="xp-ring" id="xpRing">
+        <li class="xp-card" data-i="0">
+          <img src="media/flow-arrival.webp" alt="A circle of guests in white receiving their headsets" decoding="async" draggable="false">
+          <span class="xp-n">01</span>
+          <h3>Spiritual Welcome</h3>
+        </li>
+        <li class="xp-card" data-i="1">
+          <img src="media/flow-movement.webp" alt="Guests moving together in rhythm under blue light" decoding="async" draggable="false">
+          <span class="xp-n">02</span>
+          <h3>Awakening Movement</h3>
+        </li>
+        <li class="xp-card" data-i="2">
+          <img src="media/flow-breathwork.webp" alt="Guests seated in breathwork with glowing headsets" decoding="async" draggable="false">
+          <span class="xp-n">03</span>
+          <h3>Power of Prana</h3>
+        </li>
+        <li class="xp-card" data-i="3">
+          <img src="media/flow-inner-journey.webp" alt="Guests lying in deep relaxation" decoding="async" draggable="false">
+          <span class="xp-n">04</span>
+          <h3>The Inner Journey</h3>
+        </li>
+        <li class="xp-card" data-i="4">
+          <img src="media/flow-kirtan.webp" alt="Guests dancing and celebrating together" decoding="async" draggable="false">
+          <span class="xp-n">05</span>
+          <h3>Devotional Celebration</h3>
+        </li>
+        <li class="xp-card" data-i="5">
+          <img src="media/flow-closing.webp" alt="The group together at the close of the evening" decoding="async" draggable="false">
+          <span class="xp-n">06</span>
+          <h3>Closing Ceremony</h3>
+        </li>
     </ol>
   </div>
+  <div class="xp-caption" aria-live="polite"><span class="xp-cap-n" id="xpCapN">01</span><span class="xp-cap-t" id="xpCapT">Spiritual Welcome</span></div>
+  <div class="xp-dots" role="group" aria-label="Choose a stage"><button type="button" class="xp-dot" data-i="0" aria-label="Stage 1: Spiritual Welcome"></button><button type="button" class="xp-dot" data-i="1" aria-label="Stage 2: Awakening Movement"></button><button type="button" class="xp-dot" data-i="2" aria-label="Stage 3: Power of Prana"></button><button type="button" class="xp-dot" data-i="3" aria-label="Stage 4: The Inner Journey"></button><button type="button" class="xp-dot" data-i="4" aria-label="Stage 5: Devotional Celebration"></button><button type="button" class="xp-dot" data-i="5" aria-label="Stage 6: Closing Ceremony"></button></div>
 </section>
 
 <!-- ================= HOST ================= -->
 <section class="host" id="host">
   <div class="wrap host-grid">
-    <figure class="host-photo"><span class="art-line" aria-hidden="true"></span><img src="media/founder-yash.webp" alt="Yash Moradiya leading an Immersive Yoga session, microphone in hand" loading="lazy"></figure>
+    <figure class="host-photo"><span class="art-line" aria-hidden="true"></span><img src="media/founder-yash.webp?v=2" alt="Yash Moradiya in a one-arm balance on a beach mat, the Dubai Marina skyline behind him" loading="lazy"></figure>
     <div>
       <p class="kicker">Guided by</p>
       <h2>Yash Moradiya</h2>
-      <p class="host-bio">Founder and lead facilitator of Immersive Yoga, and founder of Glory Yoga, Dubai. Bridging ancient yogic wisdom with modern experience design.</p>
-      <div class="host-stats">
-        <div><b>10,000+</b><span>participants</span></div>
-        <div><b>130+</b><span>experiences</span></div>
-        <div><b>20+</b><span>cities</span></div>
-      </div>
+      <p class="host-bio">Founder and Lead Facilitator of Immersive Yoga. Bridging ancient yogic wisdom with modern experience design.</p>
+      <p class="host-badge">Recognised as the best yoga master in Dubai</p>
+      <ul class="host-proof">
+        <li><b>10×</b><span>Guinness World Record holder</span></li>
+        <li><b>TEDx</b><span>Speaker</span></li>
+        <li><b>1M+</b><span>Global yoga community</span></li>
+        <li><b>500+</b><span>Experiences delivered</span></li>
+      </ul>
     </div>
   </div>
 </section>
 
 <!-- ================= CLOSING CTA ================= -->
 <section class="closing">
-  <div class="wrap">
+  <div class="wrap closing-inner">
+    <img class="closing-mark" src="media/logo-mark-512.png" width="512" height="512" alt="" aria-hidden="true">
     <h2>Your mat is waiting</h2>
-    <p class="closing-when" data-when></p>
-    <p class="closing-venue">Hall 3 · YPD World Convention Centre, Surat · <a href="https://www.google.com/maps/search/?api=1&amp;query=YPD+World+Convention+Centre+Surat" target="_blank" rel="noopener">Open in Maps</a></p>
+    <p class="closing-when"><span class="cw-date"><span data-wd>Saturday</span>, <span data-dm>19 December</span></span><i aria-hidden="true"></i><span data-range>7–9 PM</span></p>
+    <p class="closing-venue"><span>Hall 3 · YPD World Convention Centre, Surat</span><a href="https://www.google.com/maps/search/?api=1&amp;query=YPD+World+Convention+Centre+Surat" target="_blank" rel="noopener">Open in Maps</a></p>
     <div class="hero-cta">
-      <a class="btn primary" id="bookAny" href="#zones">Choose your zone · from ₹1,500</a>
+      <a class="btn primary" id="bookAny" href="#zones">Choose your zone · from ₹1,200</a>
     </div>
     <p class="closing-pass">Already booked? <a href="pass">Open your pass</a></p>
-    <p class="credits">An experience by Yash Moradiya and Glory Yoga. Photos from the Immersive Yoga experience. Tickets are sold on SortMyScene.</p>
+    <ul class="partners" aria-label="Partners">
+      <li><span>Organising partner</span><img src="media/partner-social-gathering.webp" width="212" height="180" alt="Social Gathering" loading="lazy" class="pl-sg"></li>
+      <li><span>Venue partner</span><img src="media/partner-ypd.webp" width="509" height="120" alt="YPD World Convention Centre" loading="lazy" class="pl-ypd"></li>
+      <li><span>Yoga mat partner</span><img src="media/partner-wiselife.webp" width="203" height="160" alt="wiselife" loading="lazy" class="pl-wise"></li>
+    </ul>
+    <p class="credits">An experience by Yash Moradiya and Glory Yoga. Tickets are sold on SortMyScene.</p>
   </div>
 </section>
 </main>
+
+<!-- music on/off (Mahamrityunjaya mantra) -->
+<button class="music" id="music" type="button" aria-pressed="true" aria-label="Turn music off">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg class="mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+
+<!-- WhatsApp help: for anyone who'd rather book with a person (opens WhatsApp with a ready message) -->
+<a class="wa-help" id="waHelp" href="https://wa.me/918000090497?text=Help%20me%20to%20book%20the%20tickets%20for%20Immersive%20Yoga." target="_blank" rel="noopener" aria-label="Need help booking? Message us on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.6 8.6 0 0 0-7.4 13l-1.2 4.4 4.5-1.2A8.6 8.6 0 1 0 12 3.2z"/><path d="M9.2 8.4c.3-.4.7-.4.9 0l.8 1.6c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.6 2.2 2.8 2.8l.5-.5c.2-.2.5-.3.8-.2l1.6.8c.4.2.4.6 0 .9l-.6.7c-.5.5-1.3.6-2 .3-2-.9-3.6-2.5-4.5-4.5-.3-.7-.2-1.5.3-2z" class="ph"/></svg>
+</a>
 
 <!-- sticky booking bar (phones) -->
 <div class="book-bar" id="bookBar" aria-hidden="true">
@@ -199,12 +276,11 @@
     <button class="leaving-x" id="leavingX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <p class="leaving-title" id="leavingTitle">Booking <b id="leavingZone">Shambho</b> on SortMyScene</p>
     <ol class="leaving-steps">
-      <li>Find <b id="leavingTicket">“Shambho”</b> in the ticket list</li>
-      <li>Set how many mats you need</li>
-      <li>Tap <b>Proceed</b> to pay</li>
+      <li><span>Find <b id="leavingTicket">Shambho</b> in the ticket list</span></li>
+      <li><span>Choose <b>single</b> or <b>group of 5</b></span></li>
+      <li><span>Tap <b>Proceed</b> and book</span></li>
     </ol>
-    <a class="btn primary" id="leavingGo" href="#">Continue to SortMyScene →</a>
-    <button class="leaving-back" id="leavingBack" type="button">Stay here</button>
+    <a class="btn primary leaving-go" id="leavingGo" href="https://sortmyscene.com/event/immersive-yoga-festival-dec-19-2026/tickets"><span>Continue</span><small>I'm coming</small></a>
   </div>
 </div>
 
@@ -213,28 +289,34 @@
      ================================================================= -->
 <script>
 window.FESTIVAL = {
-  startISO: "2026-12-19T18:00:00+05:30",     // from SortMyScene: Sat 19 Dec 2026, 6:00 PM (IST)
-  endISO:   "2026-12-19T21:30:00+05:30",     // 9:30 PM
+  startISO: "2026-12-19T19:00:00+05:30",     // Sat 19 Dec 2026, 7:00 PM (IST)
+  endISO:   "2026-12-19T21:00:00+05:30",     // 9:00 PM
   ticketsUrl: "https://sortmyscene.com/event/immersive-yoga-festival-dec-19-2026/tickets",
+  // Meta (Facebook/Instagram) Pixel ID for retargeting ads. Paste the number between the quotes. Empty = off.
+  metaPixel: "",
   // zone colours = the yoga mat colours in the final hall layout (Shambho red, Shankara light green,
   // Sadashiv dark green, Samba blue). Keep them matched to the mats.
   zones: [
-    { id: "shambho",  name: "Shambho",  tier: "Tier 1 · Premium",   color: "#ff7a7a", price: 3000, group: 12500, mats: "~600", ticket: "Shambho",
+    { id: "shambho",  name: "Shambho", meaning: "Source of Bliss",  tier: "Tier 1 · Premium",   color: "#ff7a7a", price: 3000, group: 12500, ticket: "Shambho",
       where: "The central circle: eight full rings around the centre stage. Closest to the facilitator, the light and the sound." },
-    { id: "shankara", name: "Shankara", tier: "Tier 2",             color: "#9be3a8", price: 2000, group: 8000,  mats: "~304", ticket: "Sadashiv / Shankar",
+    { id: "shankara", name: "Shankara", meaning: "Giver of Blessings", tier: "Tier 2",             color: "#9be3a8", price: 2000, group: 8000,  ticket: "Shankar",
       where: "Arched rows between the circle and the fixed stage, every mat turned toward the centre." },
-    { id: "sadashiv", name: "Sadashiv", tier: "Tier 2",             color: "#3fbf7f", price: 2000, group: 8000,  mats: "~376", ticket: "Sadashiv / Shankar",
+    { id: "sadashiv", name: "Sadashiv", meaning: "Forever Divine", tier: "Tier 2",             color: "#3fbf7f", price: 2000, group: 8000,  ticket: "Sadashiv",
       where: "Arched rows just behind the circle, wrapping round toward the centre stage." },
-    { id: "samba",    name: "Samba",    tier: "Tier 3 · Entry",     color: "#6ea8ff", price: 1500, group: 6000,  mats: "~311", ticket: "Samba",
+    { id: "samba",    name: "Samba", meaning: "Union of Shiv & Shakti",    tier: "Tier 3 · Entry",     color: "#6ea8ff", price: 1500, group: 6000,  ticket: "Samba",
       where: "The rear band by the back wall, with the whole hall and the circle in view." }
   ]
 };
 </script>
 
 <!-- Animation libraries, stored locally. Bump ?v= when festival.css/js change. -->
+<script src="track.js?v=1"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="festival.js?v=20"></script>
+<script src="festival.js?v=32"></script>
+<script src="music.js?v=12"></script>
+<script src="glimpse.js?v=3"></script>
+<script src="flow.js?v=10"></script>
 </body>
 </html>

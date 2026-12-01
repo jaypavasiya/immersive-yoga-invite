@@ -5,3 +5,5 @@ v1-sunrise-draft.html
 .env*
 .env.local
 .env*
+track/config.php
+track/_data/*.csv
