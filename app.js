@@ -21,8 +21,8 @@ if (MOTION) root.classList.add('motion');
 var q = new URLSearchParams(location.search);
 var rawName = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim();
 var named = rawName.length > 40 ? rawName.slice(0, 39).trim() + '…' : rawName;
-$$('[data-guest-pass]').forEach(function (el) { el.textContent = named || (el.classList.contains('holder-name') ? 'our guest' : E.guestWhenNoName.pass); });
-if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) nm.textContent = 'You’re invited'; }
+$$('[data-guest-pass]').forEach(function (el) { var t = el.classList.contains('t-name'); el.textContent = named || (t ? 'Our guest' : E.guestWhenNoName.pass); if (el.textContent.length > 11) el.classList.add('long'); });
+if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) { nm.textContent = 'You’re invited'; nm.classList.add('long'); } }
 $$('[data-guest-letter]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.letter; });
 if (named) document.title = named + ', you’re invited — Immersive Yoga';
 
@@ -66,44 +66,41 @@ $('#track').innerHTML = E.flow.map(function (f, i) {
   return '<article class="step"><figure><img data-src="media/' + f.img + '.webp" alt="" decoding="async"><span>' + (i + 1) + '</span></figure>' +
     '<div class="txt"><h3>' + esc(f.title) + '</h3><ul>' + f.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></article>';
 }).join('');
-var ICON = {
-  date: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  doors: '<path d="M4 21V4h11v17M15 6h5v15M11 12v1"/>',
-  venue: '<path d="M12 3c5 5 5 11 0 18-5-7-5-13 0-18z"/><path d="M5 21h14"/>',
-  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'
-};
-var facts = [['date', 'Date', wd.slice(0, 3) + ', ' + dayN + ' ' + monthS.slice(0, 3)], ['time', 'Time', rangeStr, '', 'Doors open ' + E.doors],
-  ['venue', 'Venue', E.venueName + ', ' + E.venueAddress, 'wide']];
-$('#facts').innerHTML = facts.map(function (f) {
-  return '<div class="tile' + (f[3] ? ' ' + f[3] : '') + '"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[f[0]] + '</svg>' + f[1] + '</dt><dd>' + esc(f[2]) + (f[4] ? '<small>' + esc(f[4]) + '</small>' : '') + '</dd></div>';
-}).join('');
-// ticket number + barcode: stable per guest name
+var ICON = { pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>' };
+var facts = [['Date', wd.slice(0, 3) + ', ' + dayN + ' ' + monthS.slice(0, 3)], ['Doors', E.doors], ['Journey', rangeStr]];
+$('#facts').innerHTML = facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('');
+$('#venue').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' + ICON.pin + '</svg><span>' + esc(E.venueName + ', ' + E.venueAddress.split(',')[0]) + '</span>';
+// ticket number: stable per guest name
 var seed = (function (str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; })((named || 'guest').toLowerCase());
 var ticketNo = String(seed % 9000 + 1000);
 $('#ticketNo').textContent = ticketNo;
-(function () {
-  var x = 0, bars = '', r = seed || 1;
-  while (x < 200) { r = Math.imul(r ^ (r >>> 15), 2246822507) >>> 0; var w = 1 + (r % 4); if ((r >> 3) & 1) bars += '<rect x="' + x + '" y="0" width="' + w + '" height="40" fill="currentColor"/>'; x += w + 1; }
-  $('#barcode').innerHTML = bars;
-  $('#barcodeTxt').textContent = 'IY · ' + String(local.getUTCMonth() + 1).padStart(2, '0') + String(dayN).padStart(2, '0') + ' · ' + ticketNo;
-})();
-// days to go
-(function () {
-  var d = Math.floor((start - Date.now()) / 86400000);   // same rounding as the countdown
-  $('#toGo').innerHTML = d > 1 ? '<b>' + d + '</b> days to go' : d === 1 ? '<b>1</b> day to go' : (start > Date.now() ? 'It’s almost time' : 'It’s today');
-})();
-// intention chips: tap one to stamp it on the ticket (remembered on this device)
+// intention chips: tap one to press it onto the pass as a gold seal (remembered on this device)
 (function () {
   var INT = ['Calm', 'Release', 'Energy', 'Clarity', 'Connection', 'Gratitude'];
-  var box = $('#intentChips'), stamp = $('#intentStamp'), KEY = 'iy-intention';
-  box.innerHTML = INT.map(function (t) { return '<button type="button" class="chip" aria-pressed="false">' + t + '</button>'; }).join('');
+  var ART = {
+    Calm: '<path d="M3 9c3-2.5 6-2.5 9 0s6 2.5 9 0M3 14c3-2.5 6-2.5 9 0s6 2.5 9 0M7 19c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0"/>',
+    Release: '<path d="M19 4C10 4 6 9 6.5 16.5 14 17 19 13 19 4zM4 20l2.5-3.5M6.5 16.5C9 12.5 12 9.5 15 8"/>',
+    Energy: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.100 2.100M16.6 16.6l2.100 2.100M18.7 5.3l-2.100 2.100M7.400 16.6l-2.100 2.100"/>',
+    Clarity: '<path d="M12 3c.8 5.5 3.5 8.2 9 9-5.5.8-8.2 3.5-9 9-.8-5.5-3.5-8.2-9-9 5.5-.8 8.2-3.5 9-9z"/>',
+    Connection: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+    Gratitude: '<path d="M12 5c2.6 4 2.6 9 0 14-2.6-5-2.6-10 0-14zM12 19c-3.5-1.5-5.5-5-5.2-9.5M12 19c3.5-1.5 5.5-5 5.2-9.5M12 19c-4.5.3-8-1.7-9.5-6 1.6-.3 3-.1 4.5.5M12 19c4.5.3 8-1.7 9.5-6-1.6-.3-3-.1-4.5.5"/>'
+  };
+  var box = $('#intentChips'), stamp = $('#intentStamp'), note = $('#intentNote'), KEY = 'iy-intention';
+  box.innerHTML = INT.map(function (t) { return '<button type="button" class="chip" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">' + ART[t] + '</svg>' + t + '</button>'; }).join('');
   function set(t, animate) {
     $$('.chip', box).forEach(function (c) { c.setAttribute('aria-pressed', String(c.textContent === t)); });
-    stamp.innerHTML = t ? '<small>Intention</small><b>' + esc(t) + '</b>' : '<small>Your intention</small><b>Tap one above</b>';
-    stamp.classList.toggle('empty', !t);
+    stamp.hidden = !t;
+    note.textContent = t ? t + ' is sealed on your pass. Tap it again to remove it.' : 'Choose one word to carry through the evening. It’s pressed onto your pass in gold.';
+    stamp.innerHTML = t ? '<small>My intention</small><b>' + esc(t) + '</b>' : '';
     stamp.classList.remove('on');
-    if (t) { if (animate) void stamp.offsetWidth; stamp.classList.add('on'); }
+    if (!t) return;
+    // on phones the chips sit below the pass: bring the pass back into view, then press the seal
+    var away = animate && stamp.getBoundingClientRect().top < 10;
+    if (!away) { void stamp.offsetWidth; stamp.classList.add('on'); return; }
+    stamp.style.visibility = 'hidden';
+    var y = $('#ticket').getBoundingClientRect().top + scrollY - 40;
+    if (lenis) lenis.scrollTo(y, { duration: .9 }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    setTimeout(function () { stamp.style.visibility = ''; void stamp.offsetWidth; stamp.classList.add('on'); }, reduce ? 0 : 950);
   }
   box.addEventListener('click', function (e) {
     var c = e.target.closest('.chip'); if (!c) return;
@@ -114,7 +111,14 @@ $('#ticketNo').textContent = ticketNo;
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (err) { /* ignore */ }
   if (saved && INT.indexOf(saved) > -1) set(saved, false); else set('', false);
 })();
-$('#bring').innerHTML = E.bring.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
+var BRING = {
+  shoes: '<path d="M3 16.5c0-3 1-5.5 1.5-8 2 1.5 4 1.5 5.5 0l5.5 5c1.5 1 5.5.5 5.5 3.5v1.5H3z"/><path d="M11.5 10l-1.5 1.5M13.7 12l-1.5 1.5"/>',
+  pouch: '<path d="M8 8c-3 2.5-4.5 5.5-4.5 8A4.5 4.5 0 0 0 8 20.5h8a4.5 4.5 0 0 0 4.5-4.5c0-2.5-1.5-5.5-4.5-8zM8 8L6.5 4h11L16 8zM8 8h8"/>',
+  headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  wear: '<path d="M8.5 4L3.5 7l2 4L7.5 10v10h9V10l2 1 2-4-5-3c-1 2.5-6 2.5-7 0z"/>',
+  water: '<path d="M10 3h4v3l1.5 2.5V19a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8.5L10 6zM8.5 13h7"/>'
+};
+$('#bring').innerHTML = E.bring.map(function (b) { return '<li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + BRING[b[0]] + '</svg></i><div><b>' + esc(b[1]) + '</b><span>' + esc(b[2]) + '</span></div></li>'; }).join('');
 $('#map').href = E.mapUrl;
 var festAbs = new URL(E.festivalUrl || '/', location.href).href;
 $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Join me at the Immersive Yoga Festival, Sat ' + dayN + ' ' + monthS.slice(0, 3) + ', Surat. Zones from ₹1,500: ' + festAbs + '?utm_source=pass&utm_medium=whatsapp&utm_campaign=referral');
@@ -173,21 +177,23 @@ var bloom = $('#bloom');
 /* ---------- toran: marigold garland with hanging bells ---------- */
 (function () {
   var svg = $('#toran'); if (!svg) return;
-  var html = '<defs><radialGradient id="gMari"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".6" stop-color="#f0a53a"/><stop offset="1" stop-color="#c46a17"/></radialGradient>' +
-    '<linearGradient id="gBell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98a46"/><stop offset=".5" stop-color="#fff0c9"/><stop offset="1" stop-color="#b98a46"/></linearGradient></defs>';
-  function y(x) { var u = (x % 600) / 600; return 18 + Math.sin(u * Math.PI) * 46; }   // two swags, split at the seam
-  html += '<path d="M0 18' + Array.from({ length: 61 }, function (_, i) { var x = i * 20; return ' L' + x + ' ' + y(x).toFixed(1); }).join('') + '" fill="none" stroke="#b98a46" stroke-width="1.4"/>';
-  for (var x = 6; x < 1200; x += 15) {
-    var yy = y(x), leaf = ((x / 15) | 0) % 5 === 0;
-    html += leaf ? '<path d="M' + x + ' ' + yy + 'c4-8 12-8 14-2-4 6-10 7-14 2z" fill="#2f6f4f"/>'
-                 : '<circle cx="' + x + '" cy="' + yy + '" r="7.5" fill="url(#gMari)"/><circle cx="' + x + '" cy="' + yy + '" r="2.4" fill="#c46a17" opacity=".7"/>';
-  }
+  // one marigold: three rings of ruffled petals, drawn once and reused
+  function ring(n, r, w, fill) { var s = ''; for (var i = 0; i < n; i++) s += '<ellipse cx="0" cy="' + (-r) + '" rx="' + w + '" ry="' + (w * 1.15) + '" transform="rotate(' + (i * 360 / n + n * 3) + ')" fill="' + fill + '"/>'; return s; }
+  function bloom(id, c) { return '<g id="' + id + '"><circle r="7" fill="' + c[0] + '"/>' + ring(11, 6.6, 2.5, c[0]) + ring(9, 4.3, 2.2, c[1]) + ring(6, 2, 1.7, c[2]) + '</g>'; }
+  var html = '<defs><linearGradient id="gBell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6526"/><stop offset=".45" stop-color="#ffe9b8"/><stop offset="1" stop-color="#9a6d2a"/></linearGradient>' +
+    bloom('mariO', ['#b4470c', '#dd6a12', '#f58f25']) + bloom('mariY', ['#c67a0c', '#eda21c', '#ffc94d']) + '</defs>';
+  function y(x) { var u = (x % 600) / 600; return 14 + Math.sin(u * Math.PI) * 46; }   // two swags, meeting at the seam
+  var flower = function (id, x, y, s, r) { return '<use href="#' + id + '" transform="translate(' + x + ' ' + y.toFixed(1) + ') rotate(' + r + ') scale(' + s + ')"/>'; };
   [75, 225, 375, 525, 675, 825, 975, 1125].forEach(function (sx, k) {
-    var top = y(sx), len = 34 + (k % 2) * 22, beads = '';
-    for (var b = 10; b < len; b += 9) beads += '<circle cx="' + sx + '" cy="' + (top + b) + '" r="3.6" fill="url(#gMari)"/>';
-    html += '<g class="strand" style="animation-delay:-' + (k * .6).toFixed(1) + 's"><line x1="' + sx + '" y1="' + top + '" x2="' + sx + '" y2="' + (top + len) + '" stroke="#b98a46" stroke-width=".8"/>' + beads +
-      '<path d="M' + (sx - 7) + ' ' + (top + len + 14) + 'q7-20 14 0z" fill="url(#gBell)"/><circle cx="' + sx + '" cy="' + (top + len + 15) + '" r="1.8" fill="#b98a46"/></g>';
+    var top = y(sx), len = 30 + (k % 2) * 22, beads = '';
+    for (var b = 14; b < len; b += 10) beads += flower(k % 2 ? 'mariY' : 'mariO', sx, top + b, .52, b * 7);
+    html += '<g class="strand" style="animation-delay:-' + (k * .6).toFixed(1) + 's"><line x1="' + sx + '" y1="' + top + '" x2="' + sx + '" y2="' + (top + len) + '" stroke="#8f6526" stroke-width=".8"/>' + beads +
+      '<path d="M' + (sx - 6) + ' ' + (top + len + 12) + 'c3-3 2-12 6-12s3 9 6 12z" fill="url(#gBell)"/><circle cx="' + sx + '" cy="' + (top + len + 13.4) + '" r="1.6" fill="#ffe9b8"/></g>';
   });
+  for (var x = 4, n = 0; x < 1200; x += 12.5, n++) {
+    if (n % 6 === 3) html += '<path d="M' + x + ' ' + (y(x) + 3).toFixed(1) + 'c-7 4-9 11-6 17 6-3 9-10 6-17zM' + x + ' ' + (y(x) + 3).toFixed(1) + 'c7 4 9 11 6 17-6-3-9-10-6-17z" fill="#2c6b45"/>';
+    html += flower(n % 3 === 1 ? 'mariY' : 'mariO', x, y(x), 1, n * 37 % 360);
+  }
   svg.innerHTML = html;
 })();
 
@@ -207,42 +213,50 @@ drawWaves(0);
 (function () {
   var id = (q.get('zone') || '').toLowerCase(), z = E.zones && Object.prototype.hasOwnProperty.call(E.zones, id) ? E.zones[id] : null;
   if (E.festivalUrl && $('#festLink')) $('#festLink').href = E.festivalUrl;
+  drawMap();
   if (!z) return;
   var tag = $('#zoneTag');
   tag.hidden = false; tag.style.setProperty('--c', z.color);
   // the whole ticket takes on the zone's colour
   var tk = $('#ticket'); tk.style.setProperty('--zc', z.color); tk.classList.add('zoned');
-  var admit = $('.admit'); if (admit) admit.textContent = 'Admit one · ' + z.name;
-  tag.innerHTML = '<i></i><b>' + esc(z.name) + '</b><span>' + esc(z.tier) + ' · mats ' + esc(z.codes) + '</span>';
-  // mini hall map with the guest's zone lit
-  var CX = 202, CY = 82.5, dim = '#2a3150';
-  var fill = function (k) { return k === id ? z.color : dim; };
-  var map = $('#miniMap');
-  map.hidden = false;
-  $('svg', map).innerHTML =
-    '<rect x="1" y="1" width="382" height="163" rx="6" fill="#0b1024" stroke="#2c3a66"/>' +
-    '<rect x="6" y="28" width="46" height="109" rx="3" fill="#1a1f3a"/>' +
-    '<rect x="60" y="4" width="142" height="157" rx="3" fill="' + fill('shankara') + '" fill-opacity="' + (id === 'shankara' ? .55 : .5) + '"/>' +
-    '<rect x="202" y="4" width="120" height="157" rx="3" fill="' + fill('sadashiv') + '" fill-opacity="' + (id === 'sadashiv' ? .55 : .5) + '"/>' +
-    '<rect x="325" y="4" width="55" height="157" rx="3" fill="' + fill('samba') + '" fill-opacity="' + (id === 'samba' ? .6 : .5) + '"/>' +
-    '<circle cx="' + CX + '" cy="' + CY + '" r="73" fill="#0b1024"/>' +
-    '<circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + fill('shambho') + '" fill-opacity="' + (id === 'shambho' ? .65 : .5) + '"/>' +
-    Array.from({ length: 7 }, function (_, i) { return '<circle cx="' + CX + '" cy="' + CY + '" r="' + (16 + i * 7.6) + '" fill="none" stroke="#fff" stroke-opacity="' + (id === 'shambho' ? .35 : .12) + '" stroke-width="1.6" stroke-dasharray="2.4 1.8"/>'; }).join('') +
-    '<circle cx="' + CX + '" cy="' + CY + '" r="6" fill="#d9c6ff"/>' +
-    '<text x="29" y="86" fill="#7f8bb8" font-size="9" text-anchor="middle" transform="rotate(-90 29 84)" font-family="Inter">STAGE</text>';
-  $('#miniMapCap').textContent = 'Your zone: ' + z.name + '. ' + z.where + '.';
-  var gz = $('#gateZone'); if (gz) { gz.hidden = false; gz.style.setProperty('--c', z.color); gz.innerHTML = '<i></i>' + esc(z.name) + ' · ' + esc(z.tier); }
+  tag.innerHTML = '<i></i><b>' + esc(z.name) + '</b><span>' + esc(z.tier) + '</span>';
+  var gz = $('#gateZone'); if (gz) { gz.hidden = false; gz.style.setProperty('--c', z.color); gz.innerHTML = '<i></i><b>' + esc(z.name) + '</b>' + esc(z.tier); }
   var passCard = $('.pass'); if (passCard) passCard.style.setProperty('--zc', z.color);
+
+  // mini hall map: the guest's zone lit; every zone in its mat colour when the link has no zone
+  function drawMap() {
+    var CX = 202, CY = 82.5, c = function (k) { return !z || k === id ? E.zones[k].color : '#2a3150'; }, o = z ? .85 : .6;
+    var op = function (k) { return !z || k === id ? o : .6; };
+    var rect = function (k, x, w) { return '<rect x="' + x + '" y="4" width="' + w + '" height="157" rx="5" fill="' + c(k) + '" fill-opacity="' + op(k) + '"/>'; };
+    $('#miniMap svg').innerHTML = '<rect x="6" y="30" width="44" height="105" rx="5" fill="#1a1f3a"/>' +
+      rect('shankara', 60, 141) + rect('sadashiv', 203, 119) + rect('samba', 327, 53) +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="75" fill="#0e1226"/><circle cx="' + CX + '" cy="' + CY + '" r="70" fill="' + c('shambho') + '" fill-opacity="' + op('shambho') + '"/>' +
+      [22, 34, 46, 58].map(function (r) { return '<circle cx="' + CX + '" cy="' + CY + '" r="' + r + '" fill="none" stroke="#0e1226" stroke-opacity=".5" stroke-width="2.4"/>'; }).join('') +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="8" fill="#fff6dc"/>';
+    $('#placeLabel').textContent = z ? 'Your place' : 'Four zones';
+    $('#miniMapCap').innerHTML = z ? esc(z.where) + '<small>Mats ' + esc(z.codes) + '</small>' : 'Your zone is on your SortMyScene ticket';
+  }
 })();
 
 (function () {
   var tk = $('#ticket'), sb = $('#sound'); if (!tk || !sb || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(function (e) { sb.classList.toggle('tucked', e[0].isIntersecting && innerWidth <= 760); }, { threshold: .15 }).observe(tk);
+  new IntersectionObserver(function (e) { sb.classList.toggle('tucked', e[0].isIntersecting && innerWidth <= 760); }, { threshold: .15 }).observe($('#details'));   // the pass and everything under it
+})();
+
+// sound rings start from the glowing ear cup, wherever the crop puts it (28% / 37% of the photo)
+(function () {
+  var fig = $('#headset figure'), im = $('img', fig), rg = $('.rings', fig);
+  function place() {
+    var W = fig.clientWidth, H = fig.clientHeight, nw = im.naturalWidth || 1200, nh = im.naturalHeight || 1803, s = Math.max(W / nw, H / nh);
+    var pos = getComputedStyle(im).objectPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
+    rg.style.left = (W - nw * s) * pos[0] + nw * s * .285 + 'px'; rg.style.top = (H - nh * s) * pos[1] + nh * s * .373 + 'px';
+  }
+  im.addEventListener('load', place); addEventListener('resize', place); place();
 })();
 
 /* ================= COUNTDOWN (built once; digits update in place) ================= */
 var countEl = $('#count'), cells = {};
-countEl.innerHTML = ['days', 'hours', 'minutes', 'seconds'].map(function (k) { return '<div><b data-k="' + k + '">00</b><span>' + k + '</span></div>'; }).join('');
+countEl.innerHTML = [['days', 'days'], ['hours', 'hrs'], ['minutes', 'min'], ['seconds', 'sec']].map(function (k) { return '<div><b data-k="' + k[0] + '">00</b><span>' + k[1] + '</span></div>'; }).join('');
 $$('b', countEl).forEach(function (b) { cells[b.dataset.k] = b; });
 function tick() {
   var s = Math.max(0, Math.floor((start - Date.now()) / 1000));
@@ -275,7 +289,7 @@ $('#cal').addEventListener('click', function () {
 });
 
 /* ================= SOUND =================
-   Background: "Meditation Impromptu 02" by Kevin MacLeod (CC BY 3.0), looped.
+   Background: the Mahamrityunjaya mantra, the same song as the main page, looped.
    On opening: one strike of a Nepalese singing bowl (CC BY 4.0).
    Both run through Web Audio gain nodes so the fades also work on iPhone,
    where <audio>.volume is read-only. */
@@ -299,7 +313,7 @@ function soundOn(withBowl) {
   try {
     audioGraph(); ctx.resume();
     if (withBowl) { bowl.currentTime = 0; bowl.play().catch(function () {}); }
-    if (!music.src) music.src = 'media/audio/music.m4a';
+    if (!music.src) music.src = 'media/audio/mahamrityunjay.m4a';
     music.play().catch(function () {});
     fade(.7, withBowl ? 6 : 2.5);
     playing = true; soundBtn.classList.add('on'); soundBtn.setAttribute('aria-pressed', 'true');
@@ -347,8 +361,7 @@ function field(canvas, opts) {
     });
   })(0);
 }
-field($('#gateMotes'), { n: 70, colors: ['#cee9fd', '#89c5f3', '#f2cf8c'], rise: true, speed: .6 });
-field($('#dust'), { n: 90, colors: ['#89c5f3', '#cee9fd'], rise: true });
+field($('#gateMotes'), { n: 60, colors: ['#f2cf8c', '#ffdf9e', '#cee9fd'], rise: true, speed: .6 });
 field($('#orbs'), { n: 16, colors: ['rgba(137,197,243,A)', 'rgba(206,233,253,A)', 'rgba(242,207,140,A)'], rise: true, glow: true, rMin: 1.2, rMax: 3.2, speed: 1.4 });
 field($('#stars'), { n: 170, colors: ['#e8f4ff', '#cee9fd', '#f2cf8c'] });
 
@@ -669,24 +682,18 @@ $$('.divider').forEach(function (d) {
 });
 // date section: the countdown boxes rise (the boxes persist; only digits change)
 gsap.from('.count div', { y: 30, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.count', start: 'top 92%' } });
-gsap.from('.date .kicker', { y: 20, opacity: 0, stagger: .12, duration: 1, scrollTrigger: { trigger: '.date', start: 'top 70%' } });
 
-/* --- headset (desktop): pin and crossfade the four lines; phones: stacked --- */
-var mm2 = gsap.matchMedia();
+/* --- headset: pinned for a moment on desktop while each benefit lights up in turn; phones light as they pass --- */
+var mm2 = gsap.matchMedia(), hLines = $$('#lines p');
 mm2.add('(min-width: 761px)', function () {
-  var lines = $$('#lines p');
-  var tl = gsap.timeline({ scrollTrigger: { trigger: '#headset', start: 'top top', end: '+=' + (lines.length * 70) + '%', pin: true, scrub: 1, refreshPriority: 10 } });
-  tl.fromTo('#headset figure img', { scale: 1.15 }, { scale: 1, duration: lines.length, ease: 'none' }, 0);
-  lines.forEach(function (p, i) {
-    if (i === 0) return;
-    tl.to(lines[i - 1], { opacity: 0, y: -24, duration: .4 }, i - .5).fromTo(p, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4 }, i - .3);
-  });
-  return function () { gsap.set(lines, { clearProps: 'all' }); };
+  var light = function (k) { hLines.forEach(function (p, i) { p.classList.toggle('on', i <= k); }); };
+  light(0);
+  gsap.fromTo('#headset figure img', { scale: 1.12 }, { scale: 1, transformOrigin: '28% 37%', ease: 'none', scrollTrigger: { trigger: '#headset', start: 'top top', end: '+=130%', pin: true, scrub: 1, refreshPriority: 10,
+    onUpdate: function (s) { light(Math.min(hLines.length - 1, Math.floor(s.progress * 1.12 * hLines.length))); } } });
 });
 mm2.add('(max-width: 760px)', function () {
-  $$('#lines p').forEach(function (p) { gsap.from(p, { opacity: 0, y: 30, duration: .9, scrollTrigger: { trigger: p, start: 'top 90%' } }); });
+  hLines.forEach(function (p) { ScrollTrigger.create({ trigger: p, start: 'top 78%', onEnter: function () { p.classList.add('on'); }, onLeaveBack: function () { p.classList.remove('on'); } }); });
 });
-gsap.from('#headset figure', { clipPath: 'inset(12% 12% 12% 12% round 24px)', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '#headset', start: 'top 75%' } });
 
 /* --- flow: pinned sideways journey with a progress line --- */
 var track = $('#track'), steps = $$('.step', track);
@@ -719,11 +726,12 @@ if (lenis) lenis.on('scroll', function (e) { gsap.to('#cord', { skewX: gsap.util
 })();
 
 /* --- pass: rises, then tilts with the pointer --- */
-gsap.from('#ticket', { y: 80, opacity: 0, rotationX: 12, transformPerspective: 1200, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '#ticket', start: 'top 88%' } });
-gsap.from('.admit, .tno', { opacity: 0, y: -12, stagger: .1, duration: .8, scrollTrigger: { trigger: '#ticket', start: 'top 80%' } });
-gsap.to('#ticketMandala', { rotation: 90, ease: 'none', scrollTrigger: { trigger: '#ticket', start: 'top bottom', end: 'bottom top', scrub: true } });
-gsap.from('#facts .tile, .chip', { opacity: 0, y: 18, stagger: .05, duration: .7, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#facts', start: 'top 88%' } });
-gsap.from('.ticket .stub > *:not(.holo)', { opacity: 0, x: 20, stagger: .07, duration: .8, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.ticket .stub', start: 'top 85%' } });
+gsap.from('.pass-head h2', { y: 24, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.pass-head', start: 'top 85%' } });
+gsap.from('#ticket', { y: 70, opacity: 0, rotationX: 14, transformPerspective: 1200, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '#ticket', start: 'top 88%' } });
+gsap.from('.t-art > img', { scale: 1.18, duration: 2.2, ease: 'power2.out', scrollTrigger: { trigger: '#ticket', start: 'top 85%' } });
+gsap.to('#ticketMandala', { rotation: 60, ease: 'none', scrollTrigger: { trigger: '#ticket', start: 'top bottom', end: 'bottom top', scrub: true } });
+// one pass of light over the gold name as the pass lands
+ScrollTrigger.create({ trigger: '#ticket', start: 'top 60%', once: true, onEnter: function () { $('#ticket').classList.add('lit'); } });
 if (finePointer) {
   var tk = $('#ticket');
   tk.addEventListener('pointermove', function (e) {

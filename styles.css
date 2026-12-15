@@ -55,12 +55,6 @@ section{position:relative}
 .door.r{right:0;--cx:0%;transform-origin:right center}
 .is-opening .door.l{transform:rotateY(-108deg)}
 .is-opening .door.r{transform:rotateY(108deg)}
-/* drifting aurora light on the door panels */
-.door .aur{position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:screen;filter:blur(50px);opacity:.75;
-  background:radial-gradient(30% 25% at 30% 30%,rgba(71,121,251,.55),transparent 70%),radial-gradient(25% 30% at 70% 70%,rgba(44,169,250,.4),transparent 70%),radial-gradient(20% 18% at 60% 25%,rgba(242,207,140,.22),transparent 70%);
-  animation:aurora 18s ease-in-out infinite alternate}
-.door.r .aur{animation-delay:-9s;animation-direction:alternate-reverse}
-@keyframes aurora{0%{transform:translate(-6%,-4%) rotate(0)}50%{transform:translate(5%,6%) rotate(8deg)}100%{transform:translate(-3%,8%) rotate(-6deg)}}
 /* a gold mandala split across the two doors: each door shows its half */
 .dmandala{position:absolute;top:50%;width:min(86vh,96vw);height:min(86vh,96vw);margin-top:calc(min(86vh,96vw) / -2);color:var(--gold);opacity:.55;pointer-events:none}
 .door.l .dmandala{right:calc(min(86vh,96vw) / -2)}
@@ -89,17 +83,6 @@ section{position:relative}
 .is-opening .toran{transform:translateY(-110%)}
 .toran .strand{transform-box:fill-box;transform-origin:50% 0;animation:swing 4.5s ease-in-out infinite alternate}
 @keyframes swing{from{rotate:-4deg}to{rotate:4deg}}
-.orn{position:absolute;pointer-events:none;z-index:1}
-.door .top{top:calc(clamp(90px,16svh,170px) + 2%);width:min(20vw,120px);transform-origin:50% 100%;animation:sway-orn 6s ease-in-out infinite alternate}
-.door.r .top{animation-delay:-3s}
-@keyframes sway-orn{from{rotate:-3deg}to{rotate:3deg}}
-.door .bot{bottom:5%;width:min(26vw,170px)}
-.door.l .orn{left:9%}.door.r .orn{right:9%}
-.door .bot .yogi{position:relative;width:100%;height:auto;filter:drop-shadow(0 0 22px rgba(242,207,140,.45));transform-origin:50% 100%;animation:breathe-body 8s ease-in-out infinite}
-@keyframes breathe-body{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
-.aura{position:absolute;left:50%;top:40%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(44,169,250,.38),rgba(242,207,140,.08) 45%,rgba(44,169,250,0) 68%);animation:breathe-orb 8s ease-in-out infinite}
-.door .bot .diya{position:absolute;bottom:-2px;width:36%}
-.door.l .bot .diya{right:-40%}.door.r .bot .diya{left:-40%;transform:scaleX(-1)}
 /* diya: licensed Fluent Emoji lamp + a flickering glow over its flame */
 .diya{display:inline-block;position:relative}
 .diya img{width:100%;height:auto;position:relative}
@@ -113,15 +96,6 @@ section{position:relative}
   box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 0 0 1px rgba(242,207,140,.10),inset 0 0 0 7px rgba(10,11,20,0),inset 0 0 0 8px rgba(242,207,140,.08);
   backdrop-filter:blur(8px);transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .7s;scrollbar-width:none}
 .pass::-webkit-scrollbar{display:none}
-/* border beam: a comet of light running round the edge */
-.pass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;z-index:-1;pointer-events:none;
-  background:conic-gradient(from var(--beam),rgba(137,197,243,.22) 0deg,rgba(137,197,243,.22) 250deg,var(--ice) 300deg,var(--gold) 330deg,#fff 345deg,rgba(137,197,243,.22) 360deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:beam 6s linear infinite}
-@keyframes beam{to{--beam:360deg}}
-/* fine film grain on the ticket stock (static, within hallmark's budget) */
-.pass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.07;background-size:180px 180px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 .is-opening .pass{transform:translate(-50%,-170%) scale(.96);opacity:0}
 .invocation{font-family:var(--deva);font-size:1.3rem;color:var(--gold);margin-bottom:12px}
 .invocation .om{display:block;font-size:2.6rem;line-height:1;color:var(--ice);text-shadow:0 0 24px rgba(44,169,250,.8);animation:omglow 4s ease-in-out infinite}
@@ -132,10 +106,6 @@ section{position:relative}
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine-text 5.5s ease-in-out infinite}
 @keyframes shine-text{0%{background-position:100% 0}60%,100%{background-position:0 0}}
 .pass .ttl{font-family:var(--display);font-size:1.15rem;letter-spacing:.34em;text-transform:uppercase;font-weight:400}
-.pass .sub{font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-top:4px;opacity:.85}
-.pass hr{border:0;border-top:1px dashed rgba(242,207,140,.3);margin:20px -28px;position:relative}
-.pass hr::before,.pass hr::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#05060c;box-shadow:inset 0 0 0 1px rgba(242,207,140,.18)}
-.pass hr::before{left:-11px}.pass hr::after{right:-11px}
 .pass .when{display:flex;justify-content:center;gap:26px;font-size:.88rem;color:var(--text-2)}
 .pass .when > div + div{padding-left:26px;border-left:1px solid rgba(242,207,140,.2)}
 .pass .when b{display:block;font-family:var(--display);font-weight:400;font-size:1.7rem;color:var(--text)}
@@ -143,31 +113,12 @@ section{position:relative}
 .enter:hover{background:linear-gradient(180deg,rgba(44,169,250,.42),rgba(44,169,250,.16));box-shadow:0 0 60px rgba(44,169,250,.65),inset 0 1px 0 rgba(255,255,255,.25)}
 .enter:active{translate:0 1px}
 .enter::before{content:"";position:absolute;inset:-7px;border-radius:inherit;border:1px solid rgba(44,169,250,.5);animation:breathe-ring 8s ease-in-out infinite;pointer-events:none}
-.enter .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.enter .shine::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 3.6s ease-in-out infinite}
 @keyframes sweep{0%,55%{left:-40%}100%{left:130%}}
 @keyframes breathe-ring{0%,100%{transform:scale(.96);opacity:.35}50%{transform:scale(1.16);opacity:.9}}
 .enter svg{width:18px;height:18px;position:relative}
 .breath-cue{font-size:.78rem;color:var(--ice-lo);margin-top:16px;letter-spacing:.24em;text-transform:uppercase;min-height:1.4em;transition:opacity .6s}
 .pass .hint{font-size:.75rem;color:var(--muted);margin-top:6px}
 .is-open .gate{visibility:hidden;pointer-events:none}
-/* short screens (landscape phones, small laptops): compact ticket */
-@media (max-height:620px){
-  .pass{padding:18px 22px 26px}
-  .enter::before{inset:-5px}
-  .invocation{font-size:1rem;margin-bottom:6px}.invocation .om{font-size:1.7rem}
-  .pass .name{font-size:1.6rem;margin:0 0 8px}
-  .pass hr{margin:12px -22px}
-  .enter{margin-top:14px;padding:11px 20px}
-  .breath-cue,.pass .hint{display:none}
-  .door .orn,.toran{display:none}
-}
-@media (max-height:420px){
-  .invocation,.pass .sub{display:none}
-  .pass{width:min(92vw,520px)}
-}
-@media (max-width:560px){ .door .top{display:none} }
-
 /* ================= HERO ================= */
 .hero{height:100svh;min-height:560px;overflow:hidden;display:grid;place-items:end center;text-align:center;background:var(--ink)}
 .hero-media{position:absolute;inset:0;overflow:hidden}
@@ -272,13 +223,6 @@ section{position:relative}
 .eq{display:flex;gap:4px;align-items:center;height:36px;margin-top:30px}
 .eq i{width:4px;border-radius:2px;background:linear-gradient(var(--ice),var(--blue));height:20%;animation:eqb 1.4s ease-in-out infinite}
 @keyframes eqb{50%{height:100%}}
-@media (min-width:761px){
-  .motion .headset{height:100svh;padding:0}
-  .motion .headset .grid{height:100%}
-  .motion .lines{position:relative;min-height:9em;display:block}
-  .motion .lines p{position:absolute;inset:0 auto auto 0;opacity:0}
-  .motion .lines p:first-child{opacity:1}
-}
 
 /* ================= FLOW ================= */
 .flow{overflow:hidden}
@@ -330,87 +274,13 @@ section{position:relative}
 .swipe-hint .touch{display:none}
 @media (max-width:1000px){.swipe-hint .touch{display:inline}}
 
-/* ================= PASS ================= */
-.details{padding:clamp(90px,14vh,160px) 0}
-.ticket{display:grid;grid-template-columns:1.45fr 1fr;border-radius:30px;position:relative;isolation:isolate;
-  background:radial-gradient(120% 90% at 0% 0%,#1c2546 0%,#11152a 45%,#0b0d18 100%);
-  box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px rgba(242,207,140,.14),inset 0 1px 0 rgba(255,255,255,.06);
-  transform-style:preserve-3d;--mx:50%;--my:30%}
-/* gold foil edge with a slow travelling light */
-.ticket::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:2;pointer-events:none;
-  background:conic-gradient(from var(--beam),rgba(242,207,140,.35),rgba(242,207,140,.35) 240deg,#fff6dc 300deg,var(--ice) 320deg,rgba(242,207,140,.35) 360deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:beam 10s linear infinite}
-/* grain on the ticket stock */
-.ticket::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:.06;background-size:180px 180px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
-/* glare that follows the pointer */
-.glare{position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(420px circle at var(--mx) var(--my),rgba(206,233,253,.12),transparent 60%);mix-blend-mode:screen}
-.ticket:hover .glare{opacity:1}
-.ticket .main{padding:clamp(26px,4.5vw,54px);position:relative;z-index:1;overflow:hidden;border-radius:30px 0 0 30px}
-.watermark{position:absolute;right:-18%;top:50%;width:80%;aspect-ratio:1;translate:0 -50%;color:var(--gold);opacity:.07;pointer-events:none}
-.watermark g,.watermark{transform-origin:center}
-.t-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
-.admit{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--ink);background:linear-gradient(100deg,#d9b46a,#fff0c9 45%,#d9b46a 60%,#b98a46);background-size:200% 100%;padding:6px 12px;border-radius:999px;font-weight:700;animation:foil 6s ease-in-out infinite}
-@keyframes foil{50%{background-position:100% 0}}
-.tno{font-family:var(--display);color:var(--gold);font-size:1rem;letter-spacing:.08em}
-.tno b{font-weight:400;font-variant-numeric:tabular-nums}
-.ticket h2{font-size:clamp(2rem,4.4vw,3.3rem);margin:0 0 10px;max-width:14ch}
-.holder{color:var(--muted);margin-bottom:26px}
-.holder-name{font-family:var(--display);font-weight:400;font-size:1.35em;overflow-wrap:anywhere;
-  background:linear-gradient(100deg,var(--gold) 0%,#fff3d6 45%,var(--gold) 60%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine-text 6s ease-in-out infinite}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tile{padding:14px 14px 12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(137,197,243,.12);display:grid;gap:4px;align-content:start;transition:border-color .3s,background .3s,translate .3s}
-.tile:hover{border-color:rgba(242,207,140,.35);background:rgba(242,207,140,.05);translate:0 -2px}
-.tile.wide{grid-column:span 2}
-.tile dt{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.78rem;letter-spacing:.06em}
-.tile dt svg{width:15px;height:15px;color:var(--gold);flex:none}
-.tile dd{font-weight:500;font-size:1rem;overflow-wrap:anywhere;line-height:1.35}
-.intent{margin-top:26px}
-.intent p{font-family:var(--display);font-size:1.15rem;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:9px 15px;border-radius:999px;border:1px solid rgba(137,197,243,.28);background:rgba(255,255,255,.02);font-size:.88rem;cursor:pointer;transition:background .25s,border-color .25s,color .25s,scale .2s}
-.chip:hover{border-color:var(--gold);color:#fff}
-.chip:active{scale:.96}
-.chip[aria-pressed="true"]{background:linear-gradient(180deg,rgba(242,207,140,.25),rgba(242,207,140,.08));border-color:var(--gold);color:#fff6dc;box-shadow:0 0 22px rgba(242,207,140,.25)}
-.intent-stamp{position:relative;display:inline-block;margin:30px 0 4px 10px;min-width:112px;padding:10px 14px;border:2px solid var(--gold);border-radius:10px;color:var(--gold);text-align:center;font-family:var(--display);rotate:-10deg;opacity:0;pointer-events:none;
-  box-shadow:inset 0 0 0 3px rgba(11,13,24,1),inset 0 0 0 4px rgba(242,207,140,.5);background:rgba(11,13,24,.6)}
-.intent-stamp small{display:block;font-family:var(--body);font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;opacity:.8}
-.intent-stamp b{font-weight:400;font-size:1.3rem}
-.intent-stamp.on{opacity:.92;animation:stamp .55s cubic-bezier(.2,1.6,.4,1)}
-@keyframes stamp{from{transform:scale(2.2);opacity:0}}
-.ticket .stub{position:relative;z-index:1;padding:clamp(26px,4.5vw,54px) clamp(24px,3.6vw,46px);display:flex;flex-direction:column;gap:12px;justify-content:center;border-left:2px dashed rgba(242,207,140,.28)}
-.ticket .stub::before,.ticket .stub::after{content:"";position:absolute;left:-15px;width:28px;height:28px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 1px rgba(242,207,140,.2)}
-.ticket .stub::before{top:-15px}.ticket .stub::after{bottom:-15px}
-/* holographic strip along the perforation */
-.holo{position:absolute;left:10px;top:24px;bottom:24px;width:6px;border-radius:3px;opacity:.75;
-  background:linear-gradient(180deg,#89c5f3,#c9a7ff,#f2cf8c,#8ff0d6,#89c5f3);background-size:100% 300%;animation:holo 6s linear infinite}
-@keyframes holo{to{background-position:0 300%}}
-.ticket .stub h3{font-size:1.45rem;margin-bottom:4px}
-.ticket .stub ul{list-style:none;color:var(--text-2);display:grid;gap:9px;margin-bottom:6px;font-size:.95rem}
-.ticket .stub li{display:grid;grid-template-columns:24px 1fr}
-.ticket .stub li::before{content:"";width:14px;height:14px;margin-top:4px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle,var(--gold) 0 2.5px,transparent 3px)}
-.to-go{font-family:var(--display);color:var(--ice);font-size:1.05rem;margin:4px 0 6px}
-.to-go b{font-weight:400;color:var(--gold);font-size:1.5em;margin-right:4px;font-variant-numeric:tabular-nums}
-.barcode{margin-top:12px;display:grid;gap:6px;justify-items:center;opacity:.8}
-.barcode svg{width:100%;height:40px;color:var(--text-2)}
-.barcode span{font-size:.68rem;letter-spacing:.3em;color:var(--muted)}
+/* ================= BUTTONS ================= */
 .btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:1px solid rgba(137,197,243,.4);color:var(--text);background:none;font-weight:500;font-size:.95rem;cursor:pointer;text-decoration:none;transition:background .3s,border-color .3s,translate .3s,box-shadow .3s;position:relative;overflow:hidden}
 .btn:hover{background:rgba(44,169,250,.12);border-color:var(--blue);translate:0 -2px}
 .btn.primary{background:linear-gradient(180deg,#5cc0ff,var(--blue));border-color:transparent;color:var(--ink);box-shadow:0 10px 30px rgba(44,169,250,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.primary:hover{background:linear-gradient(180deg,#8fd5ff,#4cb6fb);box-shadow:0 14px 40px rgba(44,169,250,.5),inset 0 1px 0 rgba(255,255,255,.6)}
 .btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sweep 4.2s ease-in-out infinite}
 .btn svg{width:18px;height:18px;flex:none}
-@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.wide{grid-column:span 2}}
-.intent-stamp:empty{display:none}
-@media (max-width:760px){
-  .ticket .main{border-radius:30px 30px 0 0}
-  .ticket .stub{border-left:0;border-top:2px dashed rgba(242,207,140,.28)}
-  .ticket .stub::before,.ticket .stub::after{top:-15px;left:auto}
-  .ticket .stub::before{left:-15px}.ticket .stub::after{right:-15px;bottom:auto}
-  .holo{left:24px;right:24px;top:10px;bottom:auto;width:auto;height:5px;background:linear-gradient(90deg,#89c5f3,#c9a7ff,#f2cf8c,#8ff0d6,#89c5f3);background-size:300% 100%}
-}
 
 /* ================= HOST ================= */
 .host{padding:clamp(110px,16vh,180px) 0 clamp(90px,14vh,160px);overflow:hidden}   /* rings stay inside the section */
@@ -458,7 +328,6 @@ section{position:relative}
   .sound span{display:none}
   .headset .grid{grid-template-columns:1fr}
   .headset figure{height:62svh}
-  .ticket{grid-template-columns:1fr}
   .host .grid{grid-template-columns:1fr}
   .host-media{max-width:320px}
 }
@@ -475,49 +344,23 @@ section{position:relative}
    CSS animations (not script tweens) so the ticket can never be left
    half-transparent: fill-mode "both" always ends on the visible state.
    Only under html.motion; reduced motion and no-JS get the static gate. */
-@keyframes gi-pass{from{opacity:0;translate:0 60px;filter:blur(10px)}to{opacity:1;translate:0 0;filter:none}}
+@keyframes gi-pass{from{opacity:0;translate:0 60px}to{opacity:1;translate:0 0}}
 @keyframes gi-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-@keyframes gi-rise-big{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
 @keyframes gi-fade{from{opacity:0}to{opacity:1}}
 @keyframes gi-drop{from{translate:0 -100%}to{translate:0 0}}
-@keyframes gi-grow{from{scale:0}to{scale:1}}
 .motion .pass{animation:gi-pass 1.3s cubic-bezier(.2,.8,.2,1) .7s both}
-.motion .pass-inner > *{animation:gi-rise .8s ease-out both;animation-delay:calc(1s + var(--i,0) * 70ms)}
-.motion .pass-inner > :nth-child(2){--i:1}.motion .pass-inner > :nth-child(3){--i:2}.motion .pass-inner > :nth-child(4){--i:3}
-.motion .pass-inner > :nth-child(5){--i:4}.motion .pass-inner > :nth-child(6){--i:5}.motion .pass-inner > :nth-child(7){--i:6}
-.motion .pass-inner > :nth-child(8){--i:7}.motion .pass-inner > :nth-child(9){--i:8}.motion .pass-inner > :nth-child(10){--i:9}
+.motion .pass-inner > * > *{animation:gi-rise .8s ease-out both;animation-delay:calc(1s + var(--i,0) * 70ms)}
+.p-top > :nth-child(2){--i:1}.p-top > :nth-child(3){--i:2}.p-top > :nth-child(4){--i:3}.p-top > :nth-child(5){--i:4}
+.p-bot > :nth-child(1){--i:5}.p-bot > :nth-child(2){--i:6}.p-bot > :nth-child(3){--i:7}.p-bot > :nth-child(4){--i:8}
 .motion .toran{animation:gi-drop 1.4s cubic-bezier(.3,1.45,.5,1) .4s both}
 .motion .lamp{animation:gi-fade 1.6s ease .5s both}
 .motion .frame{animation:gi-fade 1.4s ease .2s both}
-.motion .door .aur{animation:gi-fade 2s ease both,aurora 18s ease-in-out infinite alternate}
-.motion .door.r .aur{animation:gi-fade 2s ease both,aurora 18s ease-in-out -9s infinite alternate-reverse}
-.motion .door .bot{animation:gi-rise-big 1.2s cubic-bezier(.2,.8,.2,1) 1s both}
-.motion .door.r .bot{animation-delay:1.1s}
-.motion .door .top{animation:gi-grow 1.2s cubic-bezier(.3,1.5,.5,1) 1.1s both,sway-orn 6s ease-in-out 2.3s infinite alternate}
 /* opening: drop the entrance animations so the exit transitions can run */
 .is-opening .pass,.is-opening .lamp{animation:none}
 
 /* ================= PHONE POLISH (80% of guests) ================= */
-@media (max-width:560px){
-  /* gate: garland and figures frame the ticket instead of touching it */
-  .toran{height:84px}
-  .door .bot{bottom:1.5%;width:22vw}
-  .pass{padding:24px 20px 20px;width:min(90vw,380px)}
-  .invocation{font-size:1.15rem;margin-bottom:8px}
-  .invocation .om{font-size:2.2rem}
-  .pass hr{margin:16px -20px}
-  .enter{margin-top:18px}
-}
-@media (max-width:560px) and (max-height:700px){
-  .pass .hint{display:none}
-  .pass .sub{display:none}
-  .breath-cue{margin-top:10px}
-}
 /* comfortable thumb targets and readable small print */
 .petal-skip{padding:12px 18px;min-height:44px}
-.intent-stamp small{font-size:.7rem}
-.admit{font-size:.75rem}
-.chip{min-height:40px}
 
 /* ================= SHORT & LANDSCAPE SCREENS (QA 4, 5) ================= */
 @media (max-height:620px){
@@ -549,36 +392,18 @@ section{position:relative}
 @media (max-width:760px){.host .ring{width:112%}.host .ring.r2{width:100%}.host .grid{gap:56px}}
 
 /* ================= PHONE QA ROUND 3 ================= */
-.chip{min-height:44px}
-.intent-stamp small{font-size:.78rem}
 .outro .credits{font-size:.78rem}
 @media (max-width:760px){ .sound{width:44px;height:44px;padding:0;justify-content:center} }
-@media (max-width:560px) and (max-height:700px){ .door .bot{width:18vw} }
 
 /* ================= DATE WITHOUT PETALS + ZONE ON THE PASS ================= */
 .date-card.static{position:relative;inset:auto;padding:clamp(20px,4vh,40px) 0 0}
 .motion .date-card.static{opacity:1;filter:none;transform:none}
-.zone-tag{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-12px 0 22px;padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.zone-tag[hidden]{display:none}
-.zone-tag i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.zone-tag b{font-family:var(--display);font-weight:400;font-size:1.15rem;color:#fff}
-.zone-tag span{color:var(--text-2);font-size:.88rem}
-.zone-tile dt svg{color:var(--c)}
-.mini-map{margin:6px 0 8px}
-.mini-map[hidden]{display:none}
-.mini-map svg{width:100%;height:auto;border-radius:10px}
-.mini-map figcaption{font-size:.85rem;color:var(--text-2);margin-top:6px}
 .motion .date-card.static{transition:none}
 
 /* type: Fraunces (display) + Inter (body); lining figures for dates and prices */
 h1,h2,h3{font-weight:500}
 html{font-variant-numeric:lining-nums}
 
-/* zone-themed ticket (pass?zone=…) */
-.ticket.zoned{box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--zc) 40%,transparent),0 0 80px color-mix(in srgb,var(--zc) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.06)}
-.ticket.zoned::before{background:conic-gradient(from var(--beam),color-mix(in srgb,var(--zc) 45%,transparent),color-mix(in srgb,var(--zc) 45%,transparent) 240deg,#fff6dc 300deg,var(--zc) 320deg,color-mix(in srgb,var(--zc) 45%,transparent) 360deg)}
-.ticket.zoned .holo{background:linear-gradient(180deg,var(--zc),#c9a7ff,#f2cf8c,var(--zc));background-size:100% 300%}
-.ticket.zoned .main{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--zc) 10%,transparent),transparent 70%)}
 
 /* ================= UX ROUND (expert review) ================= */
 .count b,.host .facts b,.progress .n,.to-go b,.pass .when b{font-variant-numeric:lining-nums tabular-nums}
@@ -588,7 +413,7 @@ html{font-variant-numeric:lining-nums}
 .thread b{display:none}
 @media (max-width:760px){.thread{display:block}}
 /* buttons: shine on hover only */
-.btn.primary::after,.enter .shine::after{animation:none}
+.btn.primary::after{animation:none}
 .btn.primary:hover::after{animation:sweep 1s ease-out 1}
 /* flat gold diya with a CSS flame */
 .diya{display:inline-block;position:relative;aspect-ratio:60/56}
@@ -600,17 +425,10 @@ html{font-variant-numeric:lining-nums}
 .gate-zone{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 12px;border-radius:999px;font-size:.78rem;color:#fff;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .gate-zone[hidden]{display:none}
 .gate-zone i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.pass[style*="--zc"]{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 0 1px color-mix(in srgb,var(--zc) 45%,transparent),0 0 60px color-mix(in srgb,var(--zc) 18%,transparent)}
 .breath-cue{font-size:.7rem;opacity:.7;letter-spacing:.3em}
 /* hero: personal line, calmer image grade on the headset photo */
 .hero-for{font-family:var(--display);font-style:italic;color:var(--gold);font-size:clamp(1.1rem,2.4vw,1.4rem)}
 .hero-date{font-style:italic}
-.headset figure img{filter:hue-rotate(185deg) saturate(.55) brightness(.9)}
-/* pass: keepsake note, no-wrap admit pill, 3+3 intention chips */
-.keepsake{font-size:.75rem;color:var(--muted);text-align:center;margin-top:6px}
-@media (max-width:420px){.admit{white-space:nowrap;letter-spacing:.18em;font-size:.66rem}}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chip{justify-content:center;text-align:center}
 /* closing: smaller credits */
 .outro .credits{font-size:.7rem;opacity:.6;max-width:60ch;margin-left:auto;margin-right:auto}
 
@@ -635,13 +453,6 @@ html{font-variant-numeric:lining-nums}
 }
 /* flow cards: number as a small gold badge, not over the photo */
 .step figure span{left:14px;top:14px;font-size:1rem;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(7,7,12,.6);border:1px solid rgba(242,207,140,.6);color:var(--gold);text-shadow:none;backdrop-filter:blur(4px)}
-/* pass: Date / Time / Doors in one row; venue full width */
-.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
-.tile.wide{grid-column:1 / -1}
-@media (max-width:380px){.tile dd{font-size:.92rem}}
-/* intention stamp: dashed empty state */
-.intent-stamp.empty{opacity:.55;border-style:dashed;rotate:0deg;box-shadow:none;background:none;animation:none}
-.intent-stamp.empty b{font-size:1rem}
 /* host text a little larger on desktop */
 .host p{font-size:1.05rem;max-width:46ch}
 /* credits fold */
@@ -677,30 +488,275 @@ p{text-wrap:pretty}
 .letter .body,.community .big,.outro .q{font-weight:380;letter-spacing:-.005em}
 /* credits readable */
 .outro details.credits,.outro details.credits p{font-size:.75rem;color:var(--muted);opacity:1}
-/* gate: calmer garland, softer silhouettes */
-.toran{filter:sepia(.35) saturate(.6) hue-rotate(-8deg) brightness(.92)}
-.door .bot .yogi{opacity:.82}
-.door .bot{width:min(23vw,150px)}
 /* one photographic grade: cosmic blue, a little calmer */
 .step figure img,.polaroid img{filter:saturate(.78) contrast(1.05) brightness(.92)}
 .step figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,169,250,.06),rgba(7,7,12,.35));pointer-events:none}
-/* ticket details */
-.zone-tag{border-radius:16px}
-.ticket.zoned .holo,.holo{opacity:.55}
-@media (max-width:760px){.holo{height:1px!important;background:linear-gradient(90deg,transparent,var(--gold),transparent)!important;animation:none!important;top:12px}}
-.chip{min-height:44px;padding:10px 12px}
-.intent .chips{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
-.ticket .stub li::before{content:"";width:7px;height:7px;margin-top:9px;border:0;border-radius:1px;background:var(--gold);rotate:45deg}
-.barcode span{font-size:.72rem;color:var(--text-2)}
-.admit{font-size:max(.7rem,11px)}
-@media (max-width:420px){.admit{font-size:.7rem}}
 .eq{justify-content:flex-start}
 .arch .pond.line{bottom:calc(3% - 12px);opacity:.4}
 .outro .share .btn{min-width:min(260px,100%)}
 /* sound button tucks away while the ticket is on screen (phones) */
 .sound.tucked{opacity:0;visibility:hidden;pointer-events:none}
 
-/* pass facts: Date | Time (with doors) on one row, venue full width */
-.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tile dd{white-space:normal}
-.tile dd small{display:block;color:var(--muted);font-size:.8rem;font-weight:400;margin-top:2px}
+
+/* ================= OPENING SCREEN =================
+   One photograph runs across both doors: guests in glowing headsets, all facing
+   the centre. The card stands where the stage is. Each door holds a full-width
+   .scene anchored to its outer edge, so the two halves meet exactly. */
+.door{background:#060815;box-shadow:none}
+.scene{position:absolute;top:0;bottom:0;width:100vw;pointer-events:none;
+  background:radial-gradient(60% 55% at 50% 34%,#1b2c72 0%,#101a48 38%,rgba(6,8,21,0) 100%)}
+.door.l .scene{left:0}.door.r .scene{right:0}
+.scene::before{content:"";position:absolute;left:0;right:0;top:20svh;bottom:0;background:url(media/gate-hall.jpg) 50% 0/cover no-repeat;filter:brightness(1.25) saturate(.8);
+  -webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 70% at 50% 50%,rgba(4,5,12,0) 48%,rgba(4,5,12,.6) 100%)}
+.dmandala{--m:min(96svh,150vw);max-width:none;width:var(--m);height:var(--m);top:46%;margin-top:calc(var(--m) / -2);opacity:.34;-webkit-mask-image:linear-gradient(#000 42%,transparent 74%);mask-image:linear-gradient(#000 42%,transparent 74%)}
+.door.l .dmandala{right:calc(var(--m) / -2)}.door.r .dmandala{left:calc(var(--m) / -2)}
+.gate-seam{width:1px;background:linear-gradient(rgba(242,207,140,.7),transparent 70%);box-shadow:none;opacity:.6}
+.lamp::before{background:conic-gradient(from 180deg at 50% 0%,transparent 152deg,rgba(255,226,170,.2) 174deg,rgba(255,236,200,.24) 180deg,rgba(255,226,170,.2) 186deg,transparent 208deg)}
+.lamp::after{display:none}
+.toran{height:clamp(84px,15svh,150px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+
+/* the card: same stock, notches and gold edge as the pass inside */
+.pass{--card:#10142a;--notch:11px;width:min(86vw,384px);padding:0;border-radius:24px;background:none;box-shadow:none;backdrop-filter:none;
+  filter:drop-shadow(0 0 .6px rgba(242,207,140,.95)) drop-shadow(0 30px 50px rgba(0,0,0,.7))}
+.p-top,.p-bot{background-color:var(--card)}
+.p-top{padding:26px 24px 24px;border-radius:24px 24px 0 0;background-image:radial-gradient(90% 70% at 50% 0%,rgba(84,112,214,.3),transparent 75%);
+  -webkit-mask:radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
+.p-bot{position:relative;margin-top:-1px;padding:22px 24px 20px;border-radius:0 0 24px 24px;background-image:radial-gradient(90% 110% at 50% 100%,color-mix(in srgb,var(--zc,#f2cf8c) 17%,transparent),transparent 72%);
+  -webkit-mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) right/51% 100% no-repeat}
+.p-bot::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:2px dotted rgba(242,207,140,.42)}
+.invocation{font-size:1.08rem;margin-bottom:18px}
+.invocation .om{font-size:2.5rem;margin-bottom:6px;color:#fff0cd;text-shadow:0 0 26px rgba(242,207,140,.6)}
+@keyframes omglow{50%{text-shadow:0 0 44px rgba(242,207,140,.95)}}
+.pass .for{font-size:.88rem;letter-spacing:0;color:var(--text-2)}
+.pass .name{font-size:clamp(2.5rem,11vw,3.1rem);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;letter-spacing:-.015em;margin:0 0 12px;padding-bottom:.06em;
+  background-image:linear-gradient(100deg,#e6bd72 0%,#f7dfae 38%,#fffaf0 50%,#f7dfae 62%,#e6bd72 100%)}
+.pass .name.long{font-size:1.95rem}
+.pass .ttl{font-size:1.22rem;font-weight:500;letter-spacing:0;text-transform:none;font-variation-settings:'SOFT' 50,'WONK' 0}
+.gate-zone{margin-top:8px;padding:0;border:0;background:none;font-size:.88rem;color:var(--text-2)}
+.gate-zone b{font-weight:600;color:#fff}
+.gate-zone i{width:10px;height:10px;box-shadow:0 0 12px var(--c)}
+.pass .when{display:grid;grid-template-columns:1.3fr 1fr;gap:0;font-family:var(--body);font-style:normal;font-size:.82rem;letter-spacing:0;color:var(--text-2)}
+.pass .when > div + div{padding-left:0;border-left:1px solid rgba(206,233,253,.16)}
+.pass .when b{font-size:1.42rem;line-height:1.3;color:var(--text)}
+.enter{width:100%;justify-content:center;margin-top:20px;padding:16px 20px;border:0;color:#2b1d06;font-size:1.02rem;font-weight:600;
+  background:linear-gradient(105deg,#d9a855 0%,#f3d291 34%,#fff1cf 50%,#f3d291 66%,#d9a855 100%);background-size:180% 100%;background-position:80% 0;
+  box-shadow:0 12px 30px -10px rgba(242,207,140,.6),inset 0 1px 0 rgba(255,255,255,.6);transition:background-position .6s,box-shadow .3s}
+.enter:hover{background:linear-gradient(105deg,#d9a855 0%,#f3d291 34%,#fff1cf 50%,#f3d291 66%,#d9a855 100%);background-size:180% 100%;background-position:20% 0;box-shadow:0 14px 38px -8px rgba(242,207,140,.8),inset 0 1px 0 rgba(255,255,255,.7)}
+.enter:focus-visible{outline:1.5px solid #fff1cf;outline-offset:3px;border-radius:999px}
+.enter::before{inset:-5px;border-color:rgba(242,207,140,.55)}
+@keyframes breathe-ring{0%,100%{transform:scale(.97,.9);opacity:.2}50%{transform:scale(1.035,1.16);opacity:.85}}
+.breath-cue{margin-top:16px;font-size:.88rem;letter-spacing:0;text-transform:none;color:#f7dfae;opacity:1}
+.pass .hint{margin-top:2px}
+
+@media (max-width:560px){
+  .toran{height:100px}
+  .frame{inset:10px}
+  .scene::before{top:auto;height:40svh;background-position:46% 100%}
+  .dmandala{opacity:.5}
+}
+@media (max-height:700px){
+  .p-top{padding:18px 22px 18px}.p-bot{padding:16px 22px 16px}
+  .invocation{margin-bottom:10px}.invocation .om{font-size:2rem;margin-bottom:2px}
+  .pass .name{font-size:2.3rem;margin-bottom:6px}
+  .enter{margin-top:14px;padding:14px 20px}
+  .pass .hint{display:none}
+  .breath-cue{margin-top:10px}
+}
+@media (max-height:560px){
+  .toran,.breath-cue{display:none}
+  .invocation{font-size:.95rem;margin-bottom:4px}.invocation .om{display:none}
+  .p-top{padding:14px 22px 12px}.p-bot{padding:12px 22px 14px}
+}
+@media (max-width:350px){
+  .p-top,.p-bot{padding-left:16px;padding-right:16px}
+  .pass .name.long{font-size:1.6rem}
+  .pass .when b{font-size:1.2rem;white-space:nowrap}
+}
+/* landscape phones: the two halves sit side by side */
+@media (max-height:420px){
+  .invocation{display:none}
+  .pass{width:min(94vw,600px)}
+  .pass-inner{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .p-top{border-radius:24px 0 0 24px;-webkit-mask:none;mask:none;align-content:center;display:grid;justify-items:center}
+  .p-bot{margin:0;border-radius:0 24px 24px 0;-webkit-mask:none;mask:none;align-content:center;display:grid}
+  .p-bot::before{left:0;right:auto;top:16px;bottom:16px;border-top:0;border-left:2px dotted rgba(242,207,140,.42)}
+}
+
+/* ================= YOUR PASS =================
+   Two pieces of card joined at a perforation. The notches are cut out of the
+   card itself (masks), and drop-shadow draws the hairline gold edge around
+   the real outline. --zc is the guest's mat colour. */
+.details{padding:clamp(56px,9vh,110px) 0 clamp(70px,10vh,120px)}
+.pass-head{text-align:center;margin-bottom:22px}
+.pass-head h2{font-size:clamp(1.75rem,4vw,2.8rem);font-weight:560}
+.count.slim{margin-top:12px;gap:0}
+.count.slim div{min-width:0;padding:0 12px;border:0;border-radius:0;background:none;display:flex;align-items:baseline;gap:5px}
+.count.slim div + div{border-left:1px solid rgba(242,207,140,.22)}
+.count.slim b{font-size:1.3rem;min-width:2ch;text-align:right}
+.count.slim span{font-size:.75rem;letter-spacing:0;text-transform:none;color:var(--muted)}
+
+.ticket{--zc:var(--gold);--card:#10142a;--notch:11px;position:relative;width:min(100%,400px);margin:0 auto;transform-style:preserve-3d;--mx:50%;--my:30%;
+  filter:drop-shadow(0 0 .6px rgba(242,207,140,.95)) drop-shadow(0 26px 44px rgba(0,0,0,.65))}
+.t-body,.t-stub{background-color:var(--card)}
+.t-body{border-radius:24px 24px 0 0;overflow:hidden;
+  -webkit-mask:radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
+.t-stub{border-radius:0 0 24px 24px;background-image:radial-gradient(90% 130% at 0% 100%,color-mix(in srgb,var(--zc) 20%,transparent),transparent 70%);
+  -webkit-mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) right/51% 100% no-repeat}
+
+/* artwork: the hall, melting into the card */
+.t-art{position:relative;height:186px;overflow:hidden}
+.t-art > img{width:100%;height:100%;object-fit:cover;object-position:60% 20%}
+.t-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,20,.82) 0%,rgba(7,7,20,.5) 22%,rgba(7,7,20,0) 46%,rgba(16,20,42,0) 52%,var(--card) 100%)}
+.t-brand{position:absolute;z-index:1;left:20px;top:16px;display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:500;font-size:1.02rem}
+.t-brand img{width:38px;height:38px;margin:-5px -3px -5px -7px}
+.t-no{position:absolute;z-index:1;right:20px;top:19px;font-family:var(--display);font-size:.95rem;color:var(--gold)}
+.t-no b{font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+
+.t-main{position:relative;padding:0 20px 20px;margin-top:-26px;z-index:1}
+.watermark{position:absolute;right:-34%;top:-30%;width:88%;aspect-ratio:1;color:var(--zc);opacity:.1;pointer-events:none;transform-origin:center}
+.t-label{font-size:.8rem;color:var(--muted)}
+.t-name{font-family:var(--display);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;font-size:2.5rem;line-height:1.12;letter-spacing:-.015em;overflow-wrap:anywhere;max-width:calc(100% - 92px);padding-bottom:.06em;
+  background:linear-gradient(100deg,#e6bd72 0%,#f7dfae 38%,#fffaf0 50%,#f7dfae 62%,#e6bd72 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-name.long{font-size:1.7rem}
+.ticket.lit .t-name{animation:nameLight 1.8s cubic-bezier(.4,0,.2,1) .3s both}
+@keyframes nameLight{from{background-position:100% 0}to{background-position:0 0}}
+.t-zone{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;font-size:.88rem;color:var(--text-2)}
+.t-zone[hidden]{display:none}
+.t-zone i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.t-zone b{font-weight:600;color:#fff}
+
+.t-facts{display:grid;grid-template-columns:1.3fr .8fr 1fr;margin-top:18px;padding-top:15px;border-top:1px solid rgba(206,233,253,.14)}
+.t-facts div + div{padding-left:14px;border-left:1px solid rgba(206,233,253,.14)}
+.t-facts dt{font-size:.75rem;color:var(--muted)}
+.t-facts dd{font-family:var(--display);font-size:1.14rem;line-height:1.3;font-variation-settings:'SOFT' 50,'WONK' 0;white-space:nowrap}
+.t-venue{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:.88rem;line-height:1.45;color:var(--text-2)}
+.t-venue svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--gold)}
+
+/* the intention: a gold seal pressed onto the card */
+.seal{position:absolute;right:16px;top:-12px;width:88px;height:88px;border-radius:50%;display:grid;place-content:center;text-align:center;rotate:-9deg;color:#3a2708;
+  background:radial-gradient(circle at 34% 28%,#fff3d2 0%,#f0cb83 34%,#cf9f4e 72%,#a87a30 100%);
+  box-shadow:0 8px 18px -6px rgba(0,0,0,.7),inset 0 0 0 4px rgba(255,244,214,.28),inset 0 0 0 5px rgba(90,60,14,.4)}
+.seal[hidden]{display:none}
+.seal small{font-size:.6rem;font-weight:500;line-height:1.2}
+.seal b{font-family:var(--display);font-weight:600;font-size:.94rem;line-height:1.15;letter-spacing:-.01em}
+.seal.on{animation:press .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes press{from{transform:scale(1.9);opacity:0}}
+
+/* stub */
+.t-stub{position:relative;margin-top:-1px;display:grid;grid-template-columns:132px 1fr;gap:4px 16px;align-items:center;padding:18px 20px 16px}
+.t-stub::before{content:"";position:absolute;left:20px;right:20px;top:0;height:0;border-top:2px dotted rgba(242,207,140,.42)}
+.mini-map svg{width:100%;height:auto}
+.t-place{font-size:.88rem;line-height:1.4;color:var(--text)}
+.t-place small{display:block;font-size:.8rem;color:var(--text-2)}
+.keepsake{grid-column:1/-1;font-size:.75rem;color:var(--muted);margin-top:10px}
+/* a soft light that follows the pointer */
+.glare{position:absolute;inset:0;border-radius:24px;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(206,233,253,.13),transparent 60%)}
+@media (hover:hover){.ticket:hover .glare{opacity:1}}
+
+/* under the pass */
+.pass-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;width:min(100%,400px);margin:18px auto 0}
+.pass-actions .btn{padding:13px 12px;white-space:nowrap}
+.pass-more{width:min(100%,400px);margin:34px auto 0;display:grid;gap:26px}
+.pass-more h3{font-size:1.15rem}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{min-height:44px;padding:8px 4px;border-radius:999px;border:1px solid rgba(137,197,243,.28);background:none;color:var(--text);font-size:.9rem;text-align:center;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2b1d06;font-weight:500}
+
+@media (max-width:350px){
+  .ticket{--notch:10px}
+  .t-main,.t-stub{padding-left:16px;padding-right:16px}
+  .t-facts dd{font-size:1rem}
+  .t-facts div + div{padding-left:10px}
+  .t-stub{grid-template-columns:104px 1fr}
+  .pass-actions{grid-template-columns:1fr}
+  .count.slim div{padding:0 8px}
+}
+/* tablets and up: the pass turns sideways, like a boarding pass */
+@media (min-width:860px){
+  .pass-head{margin-bottom:34px}
+  .ticket{--notch:13px;width:min(100%,980px);display:grid;grid-template-columns:1fr 268px}
+  .t-body{display:grid;grid-template-columns:minmax(0,.85fr) 1fr;border-radius:24px 0 0 24px;
+    -webkit-mask:radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+  .t-stub{margin:0 0 0 -1px;border-radius:0 24px 24px 0;grid-template-columns:1fr;align-content:center;gap:14px;padding:28px 26px;
+    -webkit-mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+  .t-stub::before{left:0;right:auto;top:22px;bottom:22px;width:0;height:auto;border-top:0;border-left:2px dotted rgba(242,207,140,.42)}
+  .t-art{height:100%;min-height:330px}
+  .t-art > img{position:absolute;inset:0;object-position:74% 50%}
+  .t-art::after{background:linear-gradient(180deg,rgba(7,7,20,.75),transparent 34%),linear-gradient(0deg,rgba(7,7,20,.75),transparent 28%),linear-gradient(90deg,transparent 58%,var(--card) 100%)}
+  .t-no{right:auto;left:20px;top:auto;bottom:18px}
+  .t-main{margin:0;padding:34px 34px 32px 20px;display:flex;flex-direction:column;justify-content:center}
+  .t-name{font-size:3.1rem}
+  .t-name.long{font-size:2.1rem}
+  .t-facts dd{font-size:1.28rem}
+  .seal{top:26px;right:26px;width:96px;height:96px}
+  .keepsake{margin-top:0}
+  .pass-actions{display:flex;justify-content:center;width:auto;margin-top:26px}
+  .pass-actions .btn{padding:14px 26px}
+  .pass-more{width:min(100%,980px);grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:48px}
+}
+
+/* ================= UNDER THE PASS: intention tiles + arrival checklist ================= */
+.pass-more{margin-top:44px;gap:44px}
+.pass-more h3{font-size:1.4rem}
+.more-sub{margin-top:6px;font-size:.92rem;line-height:1.5;color:var(--text-2);min-height:3em}
+.chips{gap:10px;margin-top:16px}
+.chip{display:grid;justify-items:center;align-content:center;gap:9px;min-height:94px;padding:12px 4px;border-radius:18px;border:1px solid rgba(206,233,253,.1);background:linear-gradient(180deg,#151a35,#0f1327);font-size:.92rem;transition:background-color .25s,border-color .25s,color .25s}
+.chip svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.chip:hover{border-color:rgba(242,207,140,.6)}
+.chip[aria-pressed="true"]{background:radial-gradient(circle at 34% 20%,#fff3d2 0%,#f0cb83 46%,#cf9f4e 100%);border-color:#f7dfae;color:#2b1d06;font-weight:600;box-shadow:0 12px 26px -12px rgba(242,207,140,.7)}
+.chip[aria-pressed="true"] svg{stroke:#4a3208}
+.arrive{list-style:none;margin-top:8px}
+.arrive li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:13px 0}
+.arrive li + li{border-top:1px solid rgba(206,233,253,.1)}
+.arrive .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(242,207,140,.35)}
+.arrive svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.arrive b{display:block;font-weight:500;font-size:.98rem;line-height:1.35}
+.arrive span{font-size:.86rem;line-height:1.4;color:var(--muted)}
+@media (min-width:860px){
+  .pass-more{gap:64px;margin-top:64px;align-items:stretch}
+  .intent{display:flex;flex-direction:column}
+  .chips{flex:1;grid-auto-rows:1fr;gap:12px}
+  .chip{min-height:112px;font-size:1rem}
+  .chip svg{width:32px;height:32px}
+  .arrive{margin-top:2px}
+}
+
+/* ================= HEADSET =================
+   The photo keeps its own candle-and-blue light and dissolves into the page.
+   All four benefits are always readable; the one being "heard" lights up. */
+.headset{padding:0;overflow:hidden}
+.headset figure{border-radius:0}
+.headset figure::after{inset:0 0 auto;height:22%;box-shadow:none;border-radius:0;background:linear-gradient(var(--ink),transparent)}
+.headset figure img{filter:brightness(.94)}
+.headset h2{font-size:clamp(2rem,4.2vw,3.3rem);margin-bottom:22px;max-width:13ch}
+.headset .rings i{left:-34px;top:-34px;width:68px;height:68px;border:1px solid rgba(206,225,255,.75)}
+.lines{gap:0}
+.lines p{position:relative;padding:15px 0 15px 22px;font-size:1rem;line-height:1.55;color:var(--text-2);border-left:1px solid rgba(206,233,253,.16)}
+.lines p b{font-size:1.28rem;line-height:1.3;margin-bottom:2px;transition:color .4s}
+.lines p::before{content:"";position:absolute;left:-1.5px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--gold);scale:1 0;transform-origin:50% 0;transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.lines p.on::before{scale:1 1}
+.lines p.on b{color:var(--gold)}
+@media (min-width:761px){
+  .headset,.motion .headset{height:100svh;min-height:640px;padding:0}
+  .headset figure{position:absolute;left:0;top:0;width:56vw;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent);mask-image:linear-gradient(90deg,#000 58%,transparent)}
+  .headset figure img{object-position:50% 12%}
+  .headset .grid{height:100%}
+  .headset .grid > div{grid-column:2;padding-left:clamp(0px,3vw,48px)}
+  .motion .lines{display:grid;min-height:0}
+  .motion .lines p,.motion .lines p:first-child{position:relative;inset:auto;opacity:1}
+}
+@media (max-width:760px){
+  .headset{padding-bottom:70px}
+  .headset .grid{gap:0}
+  .headset .grid > div{order:0;position:relative;margin-top:-92px}
+  .headset figure{height:auto;max-height:none;aspect-ratio:1/1.12;margin:0 calc(var(--gutter) * -1);-webkit-mask-image:linear-gradient(#000 56%,transparent);mask-image:linear-gradient(#000 56%,transparent)}
+  .headset figure img{object-position:50% 14%}
+}

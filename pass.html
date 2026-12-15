@@ -12,13 +12,29 @@
 <meta property="og:image" content="https://immersive.gloryyoga.org/media/immersive-hall.webp">
 <meta property="og:url" content="https://immersive.gloryyoga.org/pass">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2307070c'/%3E%3Cpath d='M32 12c6 9 7 21 0 34-7-13-6-25 0-34z' fill='%2389c5f3'/%3E%3Cpath d='M32 46C22 46 13 40 9 30c10-1 19 5 23 16zM32 46c10 0 19-6 23-16-10-1-19 5-23 16z' fill='%232ca9fa'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="media/logo-mark.png">
+<link rel="apple-touch-icon" href="media/logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <link rel="preload" as="image" href="media/immersive-hall.webp">
+<link rel="preload" as="image" href="media/gate-hall.jpg">
 <link rel="preload" as="image" href="media/ancient-modern.webp">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=17">
+<!-- Google Tag Manager + Meta Pixel from the live pass (marks guests who already have a ticket).
+     Only on the live domain, so previews and local tests are never counted as guests. -->
+<script>
+if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  (function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-MSPTQKZB';document.head.appendChild(s);})();
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init','1401931715150065');fbq('track','PageView');fbq('trackCustom','OpenedPass');
+}
+</script>
 </head>
 <body>
 
@@ -81,39 +97,36 @@
   <div class="gate-bg"></div>
   <canvas id="gateMotes" aria-hidden="true"></canvas>
   <div class="door l" aria-hidden="true">
-    <div class="aur"></div>
+    <div class="scene"></div>
     <svg class="dmandala" viewBox="-100 -100 200 200"><g></g></svg>
-    <div class="frame"><svg class="tl" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="bl" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="tr" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="br" viewBox="0 0 56 38"><use href="#lotusline"/></svg></div>
-    <svg class="orn top" viewBox="0 0 100 140"><use href="#sprig"/></svg>
-    <div class="orn bot"><span class="aura"></span><img class="yogi" src="media/art/yogi.svg" alt=""><span class="diya"><i class="flame-glow"></i><span class="flame"></span><svg viewBox="0 0 60 44"><use href="#diyaLine"/></svg></span></div>
+    <div class="frame"><svg class="tl" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="bl" viewBox="0 0 56 38"><use href="#lotusline"/></svg></div>
   </div>
   <div class="door r" aria-hidden="true">
-    <div class="aur"></div>
+    <div class="scene"></div>
     <svg class="dmandala" viewBox="-100 -100 200 200"><g></g></svg>
-    <div class="frame"><svg class="tl" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="bl" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="tr" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="br" viewBox="0 0 56 38"><use href="#lotusline"/></svg></div>
-    <svg class="orn top" viewBox="0 0 100 140" style="transform:scaleX(-1)"><use href="#sprig"/></svg>
-    <div class="orn bot"><span class="aura"></span><img class="yogi" src="media/art/yogi.svg" alt=""><span class="diya"><i class="flame-glow"></i><span class="flame"></span><svg viewBox="0 0 60 44"><use href="#diyaLine"/></svg></span></div>
+    <div class="frame"><svg class="tr" viewBox="0 0 56 38"><use href="#lotusline"/></svg><svg class="br" viewBox="0 0 56 38"><use href="#lotusline"/></svg></div>
   </div>
   <div class="lamp" aria-hidden="true"></div>
   <svg class="toran" id="toran" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
   <div class="gate-seam" aria-hidden="true"></div>
   <div class="pass">
     <div class="pass-inner">
-      <p class="invocation" lang="sa"><span class="om">ॐ</span>शान्तिः शान्तिः शान्तिः</p>
-      <div class="for" data-text="passFor"></div>
-      <div class="name" data-guest-pass></div>
-      <h1 class="ttl" id="gateTitle">Immersive Yoga</h1>
-      <div class="sub">Festival · Surat</div>
-      <div class="gate-zone" id="gateZone" hidden></div>
-      <hr>
-      <div class="when"><div><b data-day></b><span data-month></span></div><div><b data-time></b><span data-weekday></span></div></div>
-      <button class="enter" id="enter" type="button">
-        <span class="shine" aria-hidden="true"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
-        Put on your headset
-      </button>
-      <p class="breath-cue" id="breathCue" aria-hidden="true">Breathe in</p>
-      <p class="hint">Best with sound on · tap to open</p>
+      <div class="p-top">
+        <p class="invocation" lang="sa"><span class="om">ॐ</span>शान्तिः शान्तिः शान्तिः</p>
+        <div class="for" data-text="passFor"></div>
+        <div class="name" data-guest-pass></div>
+        <h1 class="ttl" id="gateTitle">Immersive Yoga Festival</h1>
+        <div class="gate-zone" id="gateZone" hidden></div>
+      </div>
+      <div class="p-bot">
+        <div class="when"><div><b><span data-day></span> <span data-month></span></b><span data-weekday></span></div><div><b data-time></b><span>Surat</span></div></div>
+        <button class="enter" id="enter" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+          Put on your headset
+        </button>
+        <p class="breath-cue" id="breathCue" aria-hidden="true">Breathe in</p>
+        <p class="hint">Best with sound on</p>
+      </div>
     </div>
   </div>
 </div>
@@ -170,17 +183,55 @@
 
 <div class="divider" aria-hidden="true"><svg class="wave" viewBox="0 0 240 20" preserveAspectRatio="none"><path/></svg><svg class="lotusline" viewBox="0 0 56 38"><path d="M28 4c5 9 6 20 0 30-6-10-5-21 0-30z"/><path d="M28 34c-8-4-13-13-12-24 7 3 11 12 12 24zM28 34c8-4 13-13 12-24-7 3-11 12-12 24z"/><path d="M28 34C18 34 9 29 4 20c10-1 19 4 24 14zM28 34c10 0 19-5 24-14-10-1-19 4-24 14z"/></svg><svg class="wave r" viewBox="0 0 240 20" preserveAspectRatio="none"><path/></svg></div>
 
-<!-- ================= DATE (the petal reveal lives on the festival page) ================= -->
-<section class="date" id="date">
-  <canvas id="dust" aria-hidden="true"></canvas>
-  <div class="wrap" style="position:relative">
-    <p class="kicker">Save the evening</p>
-    <div class="date-card static is-revealed" id="dateCard">
-      <div class="day" data-day></div>
-      <div class="month"><span data-month></span> <span data-year></span></div>
-      <p class="meta" data-meta></p>
+<!-- ================= YOUR PASS (one phone screen; right after the letter) ================= -->
+<section class="details" id="details">
+  <div class="wrap">
+    <header class="pass-head">
+      <h2>Your pass for the evening</h2>
+      <div class="count slim" id="count" role="timer" aria-label="Time until the session"></div>
+    </header>
+
+    <article class="ticket" id="ticket" aria-label="Your pass">
+      <div class="t-body">
+        <figure class="t-art">
+          <img src="media/pass-art.jpg" width="900" height="520" alt="The guide on a candlelit centre stage, surrounded by seated guests in glowing headsets">
+          <figcaption class="t-brand"><img src="media/logo-mark.png" width="192" height="192" alt=""><span>Immersive Yoga</span></figcaption>
+          <span class="t-no">Nº <b id="ticketNo">0000</b></span>
+        </figure>
+        <div class="t-main">
+          <svg class="watermark" id="ticketMandala" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+          <p class="t-label">Admit one</p>
+          <p class="t-name" data-guest-pass></p>
+          <p class="t-zone" id="zoneTag" hidden></p>
+          <dl class="t-facts" id="facts"></dl>
+          <p class="t-venue" id="venue"></p>
+          <div class="seal" id="intentStamp" aria-live="polite" hidden></div>
+        </div>
+      </div>
+      <div class="t-stub">
+        <figure class="mini-map" id="miniMap"><svg viewBox="0 0 384 165" aria-hidden="true"></svg></figure>
+        <div class="t-place"><p class="t-label" id="placeLabel"></p><p id="miniMapCap"></p></div>
+        <p class="keepsake">Keepsake pass. Show your SortMyScene ticket at the entrance.</p>
+      </div>
+      <span class="glare" aria-hidden="true"></span>
+    </article>
+
+    <div class="pass-actions">
+      <button class="btn primary" id="cal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add to calendar</button>
+      <a class="btn" id="map" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Directions</a>
     </div>
-    <div class="count" id="count" role="timer" aria-label="Time until the session"></div>
+
+    <div class="pass-more">
+      <div class="intent" role="group" aria-labelledby="intentLabel">
+        <h3 id="intentLabel">Seal your pass with an intention</h3>
+        <p class="more-sub" id="intentNote"></p>
+        <div class="chips" id="intentChips"></div>
+      </div>
+      <div class="prep">
+        <h3>Before you arrive</h3>
+        <ul class="arrive" id="bring"></ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -234,42 +285,6 @@
 
 <div class="divider" aria-hidden="true"><svg class="wave" viewBox="0 0 240 20" preserveAspectRatio="none"><path/></svg><svg class="lotusline" viewBox="0 0 56 38"><path d="M28 4c5 9 6 20 0 30-6-10-5-21 0-30z"/><path d="M28 34c-8-4-13-13-12-24 7 3 11 12 12 24zM28 34c8-4 13-13 12-24-7 3-11 12-12 24z"/><path d="M28 34C18 34 9 29 4 20c10-1 19 4 24 14zM28 34c10 0 19-5 24-14-10-1-19 4-24 14z"/></svg><svg class="wave r" viewBox="0 0 240 20" preserveAspectRatio="none"><path/></svg></div>
 
-<!-- ================= YOUR PASS ================= -->
-<section class="details" id="details">
-  <div class="wrap">
-    <div class="ticket" id="ticket">
-      <span class="glare" aria-hidden="true"></span>
-      <div class="main">
-        <svg class="watermark" id="ticketMandala" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-        <div class="t-head">
-          <span class="admit">Admit one</span>
-          <span class="tno">Nº <b id="ticketNo">0000</b></span>
-        </div>
-        <h2>Your pass for the evening</h2>
-        <p class="holder">Issued to <b class="holder-name" data-guest-pass></b></p>
-        <div class="zone-tag" id="zoneTag" hidden></div>
-        <dl class="tiles" id="facts"></dl>
-        <div class="intent" role="group" aria-labelledby="intentLabel">
-          <p id="intentLabel">Set an intention for your evening</p>
-          <div class="chips" id="intentChips"></div>
-        </div>
-        <div class="intent-stamp" id="intentStamp" aria-live="polite"></div>
-      </div>
-      <div class="stub">
-        <span class="holo" aria-hidden="true"></span>
-        <figure class="mini-map" id="miniMap" hidden><svg viewBox="0 0 384 165" role="img" aria-labelledby="miniMapCap"></svg><figcaption id="miniMapCap"></figcaption></figure>
-        <h3>Before you arrive</h3>
-        <ul id="bring"></ul>
-        <p class="to-go" id="toGo"></p>
-        <button class="btn primary" id="cal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add to calendar</button>
-        <a class="btn" id="map" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Get directions</a>
-        <div class="barcode" aria-hidden="true"><svg id="barcode" viewBox="0 0 200 40" preserveAspectRatio="none"></svg><span id="barcodeTxt"></span></div>
-        <p class="keepsake">Keepsake pass. Show your SortMyScene ticket at the entrance.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= HOST ================= -->
 <section class="host">
   <div class="wrap grid">
@@ -304,7 +319,7 @@
       <a class="btn primary" id="wa" target="_blank" rel="noopener">Invite a friend on WhatsApp</a>
       <a class="btn" id="festLink" href="/">Festival &amp; zones</a>
     </div>
-    <details class="credits"><summary>Credits</summary><p>Music: “Meditation Impromptu 02” by Kevin MacLeod (CC BY 3.0) · Singing bowl by JAMBATI eu (CC BY 4.0) · Meditation figure adapted from “Lotus position” by Bryan Helfrich (CC BY-SA 3.0)</p></details>
+    <details class="credits"><summary>Credits</summary><p>Music: Mahamrityunjaya mantra · Singing bowl by JAMBATI eu (CC BY 4.0)</p></details>
   </div>
 </section>
 </main>
@@ -318,20 +333,20 @@
      ================================================================= -->
 <script>
 window.EVENT = {
-  // From SortMyScene: Sat 19 Dec 2026, 6:00–9:30 PM, YPD World Convention Centre, Surat (IST = +05:30)
-  startISO: "2026-12-19T18:00:00+05:30",
-  durationMin: 210,
-  doors: "5:30 PM",                                        // confirmed
+  // Same times as the main page (immersive.gloryyoga.org): doors 6 PM, journey 7–9 PM (IST = +05:30)
+  startISO: "2026-12-19T19:00:00+05:30",
+  durationMin: 120,
+  doors: "6 PM",
   venueName: "Hall 3, YPD World Convention Centre",
   venueAddress: "Surat, Gujarat",
   mapUrl: "https://www.google.com/maps/search/?api=1&query=YPD+World+Convention+Centre+Surat",
   festivalUrl: "https://immersive.gloryyoga.org/",                                        // the festival page (zones, petals, booking)
-  bring: [
-    "Shoes come off at the Arrival zone, before the petal walk",
-    "Leave belongings at the lobby counters in numbered pouches",
-    "Headsets and mats are provided at your zone",
-    "Wear white, comfortable clothes you can move in",      // DUMMY: confirm dress code
-    "Bring a water bottle and a light shawl"                // DUMMY: confirm
+  bring: [   // icon, what, detail
+    ["shoes",   "Shoes come off at the Arrival zone", "Just before the petal walk"],
+    ["pouch",   "Leave belongings at the lobby", "Counters with numbered pouches"],
+    ["headset", "Your headset and mat are waiting", "Provided at your zone"],
+    ["wear",    "Wear white, comfortable clothes", "Something you can move in"],   // DUMMY: confirm dress code
+    ["water",   "Bring water and a light shawl", "For the quiet part of the evening"]   // DUMMY: confirm
   ],
   // ?zone= on a guest's link shows their zone on the pass, e.g. pass?to=Priya&zone=shambho
   zones: {
@@ -361,6 +376,6 @@ window.EVENT = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
