@@ -17,6 +17,21 @@ var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 var MOTION = !reduce && !!window.gsap && !!window.ScrollTrigger;
 if (MOTION) root.classList.add('motion');
 
+/* ================= PHOTOS ================= */
+// a photo that fails (weak signal) is tried again; its description never shows inside the frame
+$$('img[src]').forEach(function (im) {
+  var src = im.getAttribute('src'), tries = 0, wait = [1500, 5000, 12000];
+  var again = function () { im.src = src + '?r=' + (++tries); };
+  var failed = function () {
+    im.classList.add('img-off');
+    if (tries < wait.length) setTimeout(again, wait[tries]);
+    else addEventListener('online', again, { once: true });
+  };
+  im.addEventListener('error', failed);
+  im.addEventListener('load', function () { im.classList.remove('img-off'); });
+  if (im.loading !== 'lazy' && im.complete && !im.naturalWidth) failed();
+});
+
 /* ================= GUEST ================= */
 var q = new URLSearchParams(location.search);
 var rawName = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim();
@@ -639,6 +654,8 @@ enter.addEventListener('click', function () {
     try { $('#heroTitle').focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
     petalApi.build();
     $$('img[data-src]').forEach(function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+    // fetch the photos further down now, so they are ready before the guest scrolls to them
+    $$('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
     if (lenis) lenis.start();
     if (window.ScrollTrigger) ScrollTrigger.refresh();
     // once faded, take the opening screen out so nothing keeps animating behind the page

@@ -791,3 +791,5 @@ html.no-app body{overflow:auto;height:auto}
   @media (max-width:560px){.scene::before{top:auto;height:40vh}}
   @media (min-width:761px){.headset,.motion .headset{height:100vh}}
 }
+/* a photo that could not load leaves a quiet frame, not its description */
+img.img-off{color:transparent}
