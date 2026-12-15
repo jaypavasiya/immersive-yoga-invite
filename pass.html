@@ -17,10 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:opsz,wght@14..32,300..600&family=Tiro+Devanagari+Sanskrit&display=swap">
-<link rel="preload" as="image" href="media/immersive-hall.webp">
 <link rel="preload" as="image" href="media/gate-hall.jpg">
 <link rel="preload" as="image" href="media/ancient-modern.webp">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 <!-- Google Tag Manager + Meta Pixel from the live pass (marks guests who already have a ticket).
      Only on the live domain, so previews and local tests are never counted as guests. -->
 <script>
@@ -37,6 +36,12 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
 </script>
 </head>
 <body>
+<noscript><style>.plain{display:block!important}.gate,#app{display:none!important}body{overflow:auto!important;height:auto!important}</style></noscript>
+<div class="plain">
+  <p><b>You’re invited to the Immersive Yoga Festival</b></p>
+  <p>Saturday 19 December 2026. Doors 6 PM, journey 7–9 PM.<br>Hall 3, YPD World Convention Centre, Surat.</p>
+  <p>Please show your SortMyScene ticket at the entrance.</p>
+</div>
 
 <!-- ================= SHARED ART (drawn for this invite) ================= -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -115,7 +120,7 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
         <p class="invocation" lang="sa"><span class="om">ॐ</span>शान्तिः शान्तिः शान्तिः</p>
         <div class="for" data-text="passFor"></div>
         <div class="name" data-guest-pass></div>
-        <h1 class="ttl" id="gateTitle">Immersive Yoga Festival</h1>
+        <p class="ttl" id="gateTitle">Immersive Yoga Festival</p>
         <div class="gate-zone" id="gateZone" hidden></div>
       </div>
       <div class="p-bot">
@@ -159,7 +164,7 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
     <svg class="pond r line" viewBox="0 0 56 38"><use href="#lotusline"/></svg>
   </div>
   <div class="hero-copy">
-    <h2 class="hero-title" id="heroTitle" tabindex="-1">Immersive Yoga Festival</h2>
+    <h1 class="hero-title" id="heroTitle" tabindex="-1">Immersive Yoga Festival</h1>
     <p class="hero-date" data-chip></p>
     <p class="hero-line" data-text="heroLine"></p>
   </div>
@@ -205,7 +210,7 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
           <p class="t-zone" id="zoneTag" hidden></p>
           <dl class="t-facts" id="facts"></dl>
           <p class="t-venue" id="venue"></p>
-          <div class="seal" id="intentStamp" aria-live="polite" hidden></div>
+          <div class="seal" id="intentStamp" hidden></div>
         </div>
       </div>
       <div class="t-stub">
@@ -224,7 +229,7 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
     <div class="pass-more">
       <div class="intent" role="group" aria-labelledby="intentLabel">
         <h3 id="intentLabel">Seal your pass with an intention</h3>
-        <p class="more-sub" id="intentNote"></p>
+        <p class="more-sub" id="intentNote" role="status"></p>
         <div class="chips" id="intentChips"></div>
       </div>
       <div class="prep">
@@ -260,7 +265,7 @@ if (/(^|\.)gloryyoga\.org$/.test(location.hostname)) {
   <div class="flow-in">
     <div class="flow-head">
       <h2>An evening, from arrival to stillness</h2>
-      <p>Here’s how the evening unfolds. Nothing to prepare, just arrive and follow the voice.</p>
+      <p>Here’s how the evening unfolds. Just arrive and follow the voice.</p>
     </div>
     <div class="track-wrap" id="trackWrap" tabindex="0" aria-label="The six parts of the evening"><div class="track" id="track"></div></div>
     <div class="progress" aria-hidden="true"><span class="n" id="flowN">01</span><span class="bar"><i id="flowBar"></i></span><span class="n">06</span></div>
@@ -376,6 +381,6 @@ window.EVENT = {
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20" onerror="document.documentElement.classList.add('no-app')"></script>
 </body>
 </html>

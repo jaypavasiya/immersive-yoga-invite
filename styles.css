@@ -70,7 +70,7 @@ section{position:relative}
 .frame .tr{top:-12px;right:-17px;rotate:-135deg}.frame .br{bottom:-12px;right:-17px;rotate:-45deg}
 .gate-seam{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);z-index:2;background:linear-gradient(transparent,var(--gold) 30%,var(--blue) 70%,transparent);box-shadow:0 0 18px rgba(242,207,140,.5);opacity:.75;transition:opacity .4s .5s;animation:seam 4s ease-in-out infinite}
 @keyframes seam{50%{opacity:.35}}
-.is-opening .gate-seam{opacity:0}
+.is-opening .gate-seam{opacity:0;animation:none}
 /* a cone of lamp light falling on the ticket */
 .lamp{position:absolute;left:50%;top:0;width:min(120vw,1100px);height:78svh;transform:translateX(-50%);z-index:2;pointer-events:none;transition:opacity .8s}
 .lamp::before{content:"";position:absolute;inset:0;background:conic-gradient(from 180deg at 50% 0%,transparent 150deg,rgba(206,233,253,.16) 172deg,rgba(242,207,140,.12) 180deg,rgba(206,233,253,.16) 188deg,transparent 210deg);filter:blur(14px);-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);animation:lamp 6s ease-in-out infinite}
@@ -348,7 +348,7 @@ section{position:relative}
 @keyframes gi-fade{from{opacity:0}to{opacity:1}}
 @keyframes gi-drop{from{translate:0 -100%}to{translate:0 0}}
 .motion .pass{animation:gi-pass 1.3s cubic-bezier(.2,.8,.2,1) .7s both}
-.motion .pass-inner > * > *{animation:gi-rise .8s ease-out both;animation-delay:calc(1s + var(--i,0) * 70ms)}
+.motion .pass-inner > * > *{animation:gi-rise .8s ease-out backwards;animation-delay:calc(1s + var(--i,0) * 70ms)}
 .p-top > :nth-child(2){--i:1}.p-top > :nth-child(3){--i:2}.p-top > :nth-child(4){--i:3}.p-top > :nth-child(5){--i:4}
 .p-bot > :nth-child(1){--i:5}.p-bot > :nth-child(2){--i:6}.p-bot > :nth-child(3){--i:7}.p-bot > :nth-child(4){--i:8}
 .motion .toran{animation:gi-drop 1.4s cubic-bezier(.3,1.45,.5,1) .4s both}
@@ -538,10 +538,10 @@ p{text-wrap:pretty}
 .invocation .om{font-size:2.5rem;margin-bottom:6px;color:#fff0cd;text-shadow:0 0 26px rgba(242,207,140,.6)}
 @keyframes omglow{50%{text-shadow:0 0 44px rgba(242,207,140,.95)}}
 .pass .for{font-size:.88rem;letter-spacing:0;color:var(--text-2)}
-.pass .name{font-size:clamp(2.5rem,11vw,3.1rem);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;letter-spacing:-.015em;margin:0 0 12px;padding-bottom:.06em;
+.pass .name{font-size:clamp(2.5rem,11vw,3.1rem);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;letter-spacing:-.015em;margin:0 0 calc(12px - .2em);padding-bottom:.26em;
   background-image:linear-gradient(100deg,#e6bd72 0%,#f7dfae 38%,#fffaf0 50%,#f7dfae 62%,#e6bd72 100%)}
 .pass .name.long{font-size:1.95rem}
-.pass .ttl{font-size:1.22rem;font-weight:500;letter-spacing:0;text-transform:none;font-variation-settings:'SOFT' 50,'WONK' 0}
+.pass .ttl{font-size:1.22rem;line-height:1.2;font-weight:500;letter-spacing:0;text-transform:none;font-variation-settings:'SOFT' 50,'WONK' 0}
 .gate-zone{margin-top:8px;padding:0;border:0;background:none;font-size:.88rem;color:var(--text-2)}
 .gate-zone b{font-weight:600;color:#fff}
 .gate-zone i{width:10px;height:10px;box-shadow:0 0 12px var(--c)}
@@ -569,8 +569,8 @@ p{text-wrap:pretty}
   .invocation{margin-bottom:10px}.invocation .om{font-size:2rem;margin-bottom:2px}
   .pass .name{font-size:2.3rem;margin-bottom:6px}
   .enter{margin-top:14px;padding:14px 20px}
-  .pass .hint{display:none}
-  .breath-cue{margin-top:10px}
+  .breath-cue{display:none}
+  .pass .hint{margin-top:10px}
 }
 @media (max-height:560px){
   .toran,.breath-cue{display:none}
@@ -627,7 +627,7 @@ p{text-wrap:pretty}
 .t-main{position:relative;padding:0 20px 20px;margin-top:-26px;z-index:1}
 .watermark{position:absolute;right:-34%;top:-30%;width:88%;aspect-ratio:1;color:var(--zc);opacity:.1;pointer-events:none;transform-origin:center}
 .t-label{font-size:.8rem;color:var(--muted)}
-.t-name{font-family:var(--display);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;font-size:2.5rem;line-height:1.12;letter-spacing:-.015em;overflow-wrap:anywhere;max-width:calc(100% - 92px);padding-bottom:.06em;
+.t-name{font-family:var(--display);font-weight:450;font-variation-settings:'SOFT' 50,'WONK' 0;font-size:2.5rem;line-height:1.12;letter-spacing:-.015em;overflow-wrap:anywhere;max-width:calc(100% - 92px);padding-bottom:.26em;margin-bottom:-.2em;
   background:linear-gradient(100deg,#e6bd72 0%,#f7dfae 38%,#fffaf0 50%,#f7dfae 62%,#e6bd72 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
 .t-name.long{font-size:1.7rem}
 .ticket.lit .t-name{animation:nameLight 1.8s cubic-bezier(.4,0,.2,1) .3s both}
@@ -649,7 +649,7 @@ p{text-wrap:pretty}
   background:radial-gradient(circle at 34% 28%,#fff3d2 0%,#f0cb83 34%,#cf9f4e 72%,#a87a30 100%);
   box-shadow:0 8px 18px -6px rgba(0,0,0,.7),inset 0 0 0 4px rgba(255,244,214,.28),inset 0 0 0 5px rgba(90,60,14,.4)}
 .seal[hidden]{display:none}
-.seal small{font-size:.6rem;font-weight:500;line-height:1.2}
+.seal small{font-size:.75rem;letter-spacing:-.02em;font-weight:500;line-height:1.2}
 .seal b{font-family:var(--display);font-weight:600;font-size:.94rem;line-height:1.15;letter-spacing:-.01em}
 .seal.on{animation:press .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes press{from{transform:scale(1.9);opacity:0}}
@@ -766,4 +766,28 @@ p{text-wrap:pretty}
   .headset .grid > div{order:0;position:relative;margin-top:-92px}
   .headset figure{height:auto;max-height:none;aspect-ratio:1/1.12;margin:0 calc(var(--gutter) * -1);-webkit-mask-image:linear-gradient(#000 56%,transparent);mask-image:linear-gradient(#000 56%,transparent)}
   .headset figure img{object-position:50% 14%}
+}
+
+/* emoji in a guest's name keep their own colours */
+.emo{-webkit-text-fill-color:#fff;color:#fff}
+
+/* plain details, shown only if scripts cannot run */
+.plain{display:none;max-width:34rem;margin:0 auto;padding:20vh 24px;text-align:center;line-height:1.7}
+.no-app .plain{display:block}
+.no-app .gate,.no-app #app{display:none}
+html.no-app body{overflow:auto;height:auto}
+
+/* older phones (iOS 15.0-15.3, Chrome before 108) do not know svh */
+@supports not (height:1svh){
+  html:not(.is-open) body{height:100vh}
+  .lamp{height:78vh}
+  .toran{height:100px}
+  .pass{max-height:calc(100vh - 24px)}
+  .scene::before{top:20vh}
+  .dmandala{--m:min(96vh,150vw)}
+  .hero{height:100vh}.outro{min-height:100vh}
+  .motion .flow{height:100vh}
+  .step figure{height:30vh}
+  @media (max-width:560px){.scene::before{top:auto;height:40vh}}
+  @media (min-width:761px){.headset,.motion .headset{height:100vh}}
 }

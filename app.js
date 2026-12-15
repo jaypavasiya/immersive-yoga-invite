@@ -20,10 +20,33 @@ if (MOTION) root.classList.add('motion');
 /* ================= GUEST ================= */
 var q = new URLSearchParams(location.search);
 var rawName = (q.get('to') || q.get('name') || '').replace(/\s+/g, ' ').trim();
-var named = rawName.length > 40 ? rawName.slice(0, 39).trim() + '…' : rawName;
+var nameChars = Array.from(rawName), named = nameChars.length > 40 ? nameChars.slice(0, 39).join('').trim() + '…' : rawName;
 $$('[data-guest-pass]').forEach(function (el) { var t = el.classList.contains('t-name'); el.textContent = named || (t ? 'Our guest' : E.guestWhenNoName.pass); if (el.textContent.length > 11) el.classList.add('long'); });
 if (!named) { var forEl = $('.pass .for'); if (forEl) { forEl.dataset.text = ''; forEl.textContent = ''; } var nm = $('.pass .name'); if (nm) { nm.textContent = 'You’re invited'; nm.classList.add('long'); } }
 $$('[data-guest-letter]').forEach(function (el) { el.textContent = named || E.guestWhenNoName.letter; });
+// emoji keep their own colours instead of turning into gold shapes
+var EMOJI = /(\p{Extended_Pictographic}[\p{Extended_Pictographic}\p{Emoji_Modifier}️‍]*)/u;
+$$('[data-guest-pass]').forEach(function (el) {
+  var parts = el.textContent.split(EMOJI); if (parts.length < 2) return;
+  el.textContent = '';
+  parts.forEach(function (t, i) {
+    if (!t) return;
+    if (i % 2) { var n = document.createElement('span'); n.className = 'emo'; n.textContent = t; el.appendChild(n); }
+    else el.appendChild(document.createTextNode(t));
+  });
+});
+// a name never breaks in the middle of a word: shrink until its longest word fits
+function fitNames() {
+  $$('[data-guest-pass]').forEach(function (el) {
+    el.style.fontSize = ''; el.style.overflowWrap = 'normal';
+    var px = parseFloat(getComputedStyle(el).fontSize);
+    while (px > 19 && el.clientWidth && el.scrollWidth > el.clientWidth) { px -= 1; el.style.fontSize = px + 'px'; }
+    el.style.overflowWrap = '';
+  });
+}
+fitNames();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+var fitW = innerWidth; addEventListener('resize', function () { if (innerWidth !== fitW) { fitW = innerWidth; fitNames(); } });
 if (named) document.title = named + ', you’re invited — Immersive Yoga';
 
 /* ================= DATES (shown in the event's own timezone) ================= */
@@ -260,7 +283,12 @@ countEl.innerHTML = [['days', 'days'], ['hours', 'hrs'], ['minutes', 'min'], ['s
 $$('b', countEl).forEach(function (b) { cells[b.dataset.k] = b; });
 function tick() {
   var s = Math.max(0, Math.floor((start - Date.now()) / 1000));
-  if (s === 0) { countEl.innerHTML = '<p class="meta">It’s happening now.</p>'; clearInterval(timer); return; }
+  if (s === 0) {
+    var over = Date.now() >= end, msg = over ? 'Thank you for being part of the evening.' : 'It’s happening now.';
+    if (countEl.textContent !== msg) countEl.innerHTML = '<p class="meta">' + msg + '</p>';
+    if (over) clearInterval(timer);
+    return;
+  }
   var v = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
   Object.keys(v).forEach(function (k) {
     var t = String(v[k]).padStart(2, '0');
@@ -336,7 +364,10 @@ function field(canvas, opts) {
   if (!canvas || reduce) return;
   var x = canvas.getContext('2d'), pts = [], dpr = Math.min(2, devicePixelRatio || 1), vis = true, W = 0, H = 0;
   function size() {
+    var w0 = W, h0 = H;
     W = canvas.width = canvas.offsetWidth * dpr; H = canvas.height = canvas.offsetHeight * dpr;
+    // phone toolbars fire resize while scrolling: keep every light where it is
+    if (pts.length && w0 && h0) { pts.forEach(function (s) { s.x *= W / w0; s.y *= H / h0; }); return; }
     pts = Array.from({ length: opts.n }, function () {
       return { x: Math.random() * W, y: Math.random() * H, r: rand(opts.rMin || .3, opts.rMax || 1.6) * dpr, p: Math.random() * 6,
         v: rand(.05, .35) * dpr * (opts.speed || 1), c: pick(opts.colors), dx: rand(-.15, .15) * dpr };
@@ -593,7 +624,9 @@ function burst() { // a puff of petals out of the opening seam
   }
 }
 
+var opened = false;
 enter.addEventListener('click', function () {
+  if (opened) return; opened = true;
   clearInterval(breathTimer);
   soundOn(true);
   root.classList.add('is-opening');
@@ -608,9 +641,12 @@ enter.addEventListener('click', function () {
     $$('img[data-src]').forEach(function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
     if (lenis) lenis.start();
     if (window.ScrollTrigger) ScrollTrigger.refresh();
+    // once faded, take the opening screen out so nothing keeps animating behind the page
+    setTimeout(function () { gate.style.display = 'none'; }, MOTION ? 1900 : 0);
   }, MOTION ? 2300 : 50);
   if (MOTION) {
-    gsap.fromTo('.hero-img', { scale: 1.3, filter: 'brightness(.45)' }, { scale: 1.08, filter: 'brightness(1)', duration: 3.2, ease: 'power2.out', delay: .4 });
+    // the frame settles here; the photo inside it belongs to the scroll, so the two never fight
+    gsap.fromTo('.hero-media', { scale: 1.2, transformOrigin: '50% 40%', filter: 'brightness(.45)' }, { scale: 1, filter: 'brightness(1)', duration: 3.2, ease: 'power2.out', delay: .4, clearProps: 'filter,transform' });
     gsap.from('.hero-date, .hero-line, .hero-for', { y: 24, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: 1.6 });
     gsap.from('.arch .om', { scale: 0, svgOrigin: '50 1', duration: 1.6, ease: 'back.out(1.6)', delay: 1.8 });
     gsap.from('.hero-title .ch', { opacity: 0, y: 40, filter: 'blur(12px)', duration: 1.2, stagger: .04, ease: 'power3.out', delay: 1.2 });
@@ -637,10 +673,9 @@ if (window.Lenis) {
 }
 // live breath waves while dividers are on screen
 (function () {
-  var vis = false;
-  new IntersectionObserver(function (en) { vis = en.some(function (x) { return x.isIntersecting; }); }).observe($('.divider'));
-  $$('.divider').forEach(function (d) { new IntersectionObserver(function (en) { if (en[0].isIntersecting) vis = true; }).observe(d); });
-  gsap.ticker.add(function (t) { if (vis) drawWaves(t * 1000); });
+  var seen = new Set(), io = new IntersectionObserver(function (en) { en.forEach(function (x) { seen[x.isIntersecting ? 'add' : 'delete'](x.target); }); });
+  $$('.divider').forEach(function (d) { io.observe(d); });
+  gsap.ticker.add(function (t) { if (seen.size) drawWaves(t * 1000); });
 })();
 
 // the thread of light: page progress
@@ -655,7 +690,7 @@ if (finePointer) {
 
 /* --- hero: walk through the arch --- */
 var heroST = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true };
-gsap.to('.hero-img', { scale: 1.35, yPercent: 6, ease: 'none', scrollTrigger: heroST });
+gsap.fromTo('.hero-img', { scale: 1.08, yPercent: 0 }, { scale: 1.35, yPercent: 6, ease: 'none', scrollTrigger: heroST });
 gsap.to('.hero-copy', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: heroST });
 gsap.to('.arch .a3', { scale: 3, svgOrigin: '50 60', opacity: 0, ease: 'none', scrollTrigger: heroST });
 gsap.to('.arch .a2', { scale: 2.4, svgOrigin: '50 60', ease: 'none', scrollTrigger: heroST });
@@ -685,13 +720,13 @@ gsap.from('.count div', { y: 30, opacity: 0, stagger: .08, duration: .8, ease: '
 
 /* --- headset: pinned for a moment on desktop while each benefit lights up in turn; phones light as they pass --- */
 var mm2 = gsap.matchMedia(), hLines = $$('#lines p');
-mm2.add('(min-width: 761px)', function () {
+mm2.add('(min-width: 761px) and (min-height: 640px)', function () {
   var light = function (k) { hLines.forEach(function (p, i) { p.classList.toggle('on', i <= k); }); };
   light(0);
   gsap.fromTo('#headset figure img', { scale: 1.12 }, { scale: 1, transformOrigin: '28% 37%', ease: 'none', scrollTrigger: { trigger: '#headset', start: 'top top', end: '+=130%', pin: true, scrub: 1, refreshPriority: 10,
     onUpdate: function (s) { light(Math.min(hLines.length - 1, Math.floor(s.progress * 1.12 * hLines.length))); } } });
 });
-mm2.add('(max-width: 760px)', function () {
+mm2.add('(max-width: 760px), (max-height: 639px)', function () {
   hLines.forEach(function (p) { ScrollTrigger.create({ trigger: p, start: 'top 78%', onEnter: function () { p.classList.add('on'); }, onLeaveBack: function () { p.classList.remove('on'); } }); });
 });
 
