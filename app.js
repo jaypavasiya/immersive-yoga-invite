@@ -610,7 +610,7 @@ enter.addEventListener('click', function () {
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   }, MOTION ? 2300 : 50);
   if (MOTION) {
-    gsap.fromTo('.hero-img', { scale: 1.3, filter: 'brightness(.35)' }, { scale: 1.08, filter: 'brightness(1)', duration: 3.4, ease: 'power2.out', delay: .6 });
+    gsap.fromTo('.hero-img', { scale: 1.3, filter: 'brightness(.45)' }, { scale: 1.08, filter: 'brightness(1)', duration: 3.2, ease: 'power2.out', delay: .4 });
     gsap.from('.hero-date, .hero-line, .hero-for', { y: 24, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: 1.6 });
     gsap.from('.arch .om', { scale: 0, svgOrigin: '50 1', duration: 1.6, ease: 'back.out(1.6)', delay: 1.8 });
     gsap.from('.hero-title .ch', { opacity: 0, y: 40, filter: 'blur(12px)', duration: 1.2, stagger: .04, ease: 'power3.out', delay: 1.2 });
